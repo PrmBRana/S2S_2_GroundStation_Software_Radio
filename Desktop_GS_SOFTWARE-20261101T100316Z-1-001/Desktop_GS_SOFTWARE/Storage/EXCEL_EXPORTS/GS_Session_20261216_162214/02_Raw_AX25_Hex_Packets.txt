@@ -1,0 +1,59 @@
+﻿# Ground Station Received Raw G3RUH & Decoded AX.25 Hex Packets
+# Exported UTC: 2026-12-16 10:39:46 | Total Frames: 7
+
+# Frame #1 | 2026-12-16 10:38:04.108 UTC | PlutoSDR | GROUND-0 -> 9NS2S2-1 | ASCII | CRC=OK RSSI=-75dBm
+# Raw Received G3RUH On-Air Hex:
+22 af 28 cb f4 4b 90 68 5d b5 39 0d b8 0c 89 91 66 fe 75 e3 4c 02 51 72 e7 78 52 95 90 db 02 8b 3d 21 14 56 87 8c 54 55 fc 5d bc dd e8 c3 07
+7e 
+72 9c a6 64 a6 64 62 8e a4 9e aa 9c 88 61 03 f0 4d 79 20 4e 61 6d 65 20 69 73 20 50 72 65 6d 20 42 61 68 61 64 75 72 20 52 61 6e 61 4f 56 
+7e 
+# Decoded Summary/ASCII: My Name is Prem Bahadur Rana
+
+# Frame #2 | 2026-12-16 10:38:28.748 UTC | PlutoSDR | GROUND-0 -> 9NS2S2-1 | ASCII | CRC=OK RSSI=-74dBm
+# Raw Received G3RUH On-Air Hex:
+22 af 28 cb f4 4b 90 68 5d b5 39 0d b8 0c 89 91 76 a7 61 f2 c0 f2 77 b6 e7 95 dd c1 9e 69 fe e4 36 21 c9 ab 56 e7 93 8e 39 8b ac c7 8d 8a 61
+7e 
+72 9c a6 64 a6 64 62 8e a4 9e aa 9c 88 61 03 f0 41 6e 74 61 72 69 6b 63 68 79 61 20 50 72 61 74 69 73 74 68 61 6e 20 4e 65 70 61 6c e2 32 
+7e 
+# Decoded Summary/ASCII: Antarikchya Pratisthan Nepal
+
+# Frame #3 | 2026-12-16 10:38:30.457 UTC | PlutoSDR | GROUND-0 -> 9NS2S2-1 | ASCII | CRC=OK RSSI=-75dBm
+# Raw Received G3RUH On-Air Hex:
+22 af 28 cb f4 4b 90 68 5d b5 39 0d b8 0c 89 91 76 a7 61 f2 c0 f2 77 b6 e7 95 dd c1 9e 69 fe e4 36 21 c9 ab 56 e7 93 8e 39 8b ac c7 8d 8a 61
+7e 
+72 9c a6 64 a6 64 62 8e a4 9e aa 9c 88 61 03 f0 41 6e 74 61 72 69 6b 63 68 79 61 20 50 72 61 74 69 73 74 68 61 6e 20 4e 65 70 61 6c e2 32 
+7e 
+# Decoded Summary/ASCII: Antarikchya Pratisthan Nepal
+
+# Frame #4 | 2026-12-16 10:38:32.162 UTC | PlutoSDR | GROUND-0 -> 9NS2S2-1 | ASCII | CRC=OK RSSI=-61dBm
+# Raw Received G3RUH On-Air Hex:
+22 af 28 cb f4 4b 90 68 5d b5 39 0d b8 0c 89 91 76 a7 61 f2 c0 f2 77 b6 e7 95 dd c1 9e 69 fe e4 36 21 c9 ab 56 e7 93 8e 39 8b ac c7 8d 8a 61
+7e 
+72 9c a6 64 a6 64 62 8e a4 9e aa 9c 88 61 03 f0 41 6e 74 61 72 69 6b 63 68 79 61 20 50 72 61 74 69 73 74 68 61 6e 20 4e 65 70 61 6c e2 32 
+7e 
+# Decoded Summary/ASCII: Antarikchya Pratisthan Nepal
+
+# Frame #5 | 2026-12-16 10:38:37.727 UTC | PlutoSDR | GROUND-0 -> 9NS2S2-1 | ASCII | CRC=OK RSSI=-77dBm
+# Raw Received G3RUH On-Air Hex:
+22 af 28 cb f4 4b 90 68 5d b5 39 0d b8 0c 89 91 76 a7 61 f2 c0 f2 77 b6 e7 95 dd c1 9e 69 fe e4 36 21 c9 ab 56 e7 93 8e 39 8b ac c7 8d 8a 61
+7e 
+72 9c a6 64 a6 64 62 8e a4 9e aa 9c 88 61 03 f0 41 6e 74 61 72 69 6b 63 68 79 61 20 50 72 61 74 69 73 74 68 61 6e 20 4e 65 70 61 6c e2 32 
+7e 
+# Decoded Summary/ASCII: Antarikchya Pratisthan Nepal
+
+# Frame #6 | 2026-12-16 10:39:43.738 UTC | PlutoSDR | GROUND-0 -> 9NS2S2-1 | ASCII | CRC=OK RSSI=-75dBm
+# Raw Received G3RUH On-Air Hex:
+22 af 28 cb f4 4b 90 68 5d b5 39 0d b8 0c 89 91 76 a7 61 f2 c0 f2 77 b6 e7 95 dd c1 9e 69 fe e4 36 21 c9 ab 56 e7 93 8e 39 8b ac c7 8d 8a 61
+7e 
+72 9c a6 64 a6 64 62 8e a4 9e aa 9c 88 61 03 f0 41 6e 74 61 72 69 6b 63 68 79 61 20 50 72 61 74 69 73 74 68 61 6e 20 4e 65 70 61 6c e2 32 
+7e 
+# Decoded Summary/ASCII: Antarikchya Pratisthan Nepal
+
+# Frame #7 | 2026-12-16 10:39:45.551 UTC | PlutoSDR | GROUND-0 -> 9NS2S2-1 | ASCII | CRC=OK RSSI=-77dBm
+# Raw Received G3RUH On-Air Hex:
+22 af 28 cb f4 4b 90 68 5d b5 39 0d b8 0c 89 91 76 a7 61 f2 c0 f2 77 b6 e7 95 dd c1 9e 69 fe e4 36 21 c9 ab 56 e7 93 8e 39 8b ac c7 8d 8a 61
+7e 
+72 9c a6 64 a6 64 62 8e a4 9e aa 9c 88 61 03 f0 41 6e 74 61 72 69 6b 63 68 79 61 20 50 72 61 74 69 73 74 68 61 6e 20 4e 65 70 61 6c e2 32 
+7e 
+# Decoded Summary/ASCII: Antarikchya Pratisthan Nepal
+

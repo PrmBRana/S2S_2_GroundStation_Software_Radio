@@ -1,0 +1,1159 @@
+options:
+  parameters:
+    author: ''
+    catch_exceptions: 'True'
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: Traditional Transceiver (Icom IC-9100 / IC-9700 / Yaesu / Kenwood)
+      USB/DATA2 Audio GMSK 4800 bps + CW Morse TX/RX Ground Station for OpenBirdsOperation
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: gmsk4800_cw_transceiver_audio
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: GMSK 4800 + CW Morse Transceiver Audio Ground Station (IC-9100)
+    window_size: (1920,1080)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 8
+    rotation: 0
+    state: enabled
+blocks:
+- name: audio_device
+  id: parameter
+  parameters:
+    alias: ''
+    comment: Audio device name (leave empty for PulseAudio/PipeWire default, or e.g.
+      plughw:CARD=CODEC,DEV=0)
+    hide: none
+    label: Audio Device
+    short_id: ''
+    type: str
+    value: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 492.0
+    rotation: 0
+    state: enabled
+- name: baud_rate
+  id: variable
+  parameters:
+    comment: ''
+    value: '4800'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 100.0
+    rotation: 0
+    state: enabled
+- name: cw_rx_tone_hz
+  id: parameter
+  parameters:
+    alias: ''
+    comment: Transceiver CW pitch in Hz (IC-9100 default CW pitch = 600-700 Hz)
+    hide: none
+    label: CW Tone Pitch (Hz)
+    short_id: ''
+    type: eng_float
+    value: '700.0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 144
+    - 492.0
+    rotation: 0
+    state: enabled
+- name: cw_wpm
+  id: parameter
+  parameters:
+    alias: ''
+    comment: CW Morse TX speed in WPM (15 WPM = 80 ms dit, matches OpenBirdsOperation)
+    hide: none
+    label: CW Speed (WPM)
+    short_id: ''
+    type: intx
+    value: '15'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 144
+    - 580.0
+    rotation: 0
+    state: enabled
+- name: doppler_rx_hz
+  id: variable
+  parameters:
+    comment: XML-RPC compatibility variable (CI-V handles Doppler on IC-9100)
+    value: '0.0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 144
+    - 172.0
+    rotation: 0
+    state: enabled
+- name: doppler_tx_hz
+  id: variable
+  parameters:
+    comment: XML-RPC compatibility variable (CI-V handles Doppler on IC-9100)
+    value: '0.0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 144
+    - 244.0
+    rotation: 0
+    state: enabled
+- name: rx_gain
+  id: variable_qtgui_range
+  parameters:
+    comment: Software RX audio gain multiplier
+    gui_hint: ''
+    label: RX Audio Gain
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0.1'
+    step: '0.1'
+    stop: '10.0'
+    value: '1.0'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 244.0
+    rotation: 0
+    state: enabled
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: Audio sample rate (48 kHz = 4800 bps * 10 sps)
+    value: baud_rate * sps
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 172.0
+    rotation: 0
+    state: enabled
+- name: sps
+  id: variable
+  parameters:
+    comment: Samples per symbol
+    value: '10'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 112
+    - 100.0
+    rotation: 0
+    state: enabled
+- name: tx_scale
+  id: variable_qtgui_range
+  parameters:
+    comment: TX audio drive level (keep <= 0.5 to avoid overdriving transceiver ALC)
+    gui_hint: ''
+    label: TX Audio Level
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0.05'
+    step: '0.05'
+    stop: '0.9'
+    value: '0.4'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 364.0
+    rotation: 0
+    state: enabled
+- name: audio_sink_0
+  id: audio_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Transceiver TX Audio Output (IC-9100 USB Audio CODEC or DATA2 soundcard)
+    device_name: audio_device
+    num_inputs: '1'
+    ok_to_block: 'True'
+    samp_rate: '48000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1168
+    - 68.0
+    rotation: 0
+    state: enabled
+- name: audio_source_0
+  id: audio_source
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Transceiver RX Audio Input (IC-9100 USB Audio CODEC or DATA2 9600 bps
+      discriminator)
+    device_name: audio_device
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_outputs: '1'
+    ok_to_block: 'True'
+    samp_rate: '48000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 280
+    - 348.0
+    rotation: 0
+    state: enabled
+- name: band_pass_filter_cw
+  id: band_pass_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    beta: '6.76'
+    comment: Narrowband CW audio filter centered on cw_rx_tone_hz (default 700 Hz
+      +/- 250 Hz)
+    decim: '1'
+    gain: '1'
+    high_cutoff_freq: cw_rx_tone_hz + 250.0
+    interp: '1'
+    low_cutoff_freq: max(150.0, cw_rx_tone_hz - 250.0)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    type: fir_filter_fff
+    width: '150'
+    win: window.WIN_HAMMING
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 656
+    - 484.0
+    rotation: 0
+    state: enabled
+- name: blocks_float_to_char_0
+  id: blocks_float_to_char
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Signed dBFS byte (-128..0)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    scale: '1'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1464
+    - 540.0
+    rotation: 0
+    state: enabled
+- name: blocks_keep_one_in_n_0
+  id: blocks_keep_one_in_n
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 200 Hz RSSI rate (5 ms/sample)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    n: '240'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1184
+    - 540.0
+    rotation: 0
+    state: enabled
+- name: blocks_moving_average_xx_0
+  id: blocks_moving_average_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 5 ms average (240 samples @ 48 kHz)
+    length: '240'
+    max_iter: '4000'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    scale: 1.0/240.0
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1000
+    - 516.0
+    rotation: 0
+    state: enabled
+- name: blocks_multiply_const_rx
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: RX Audio Gain
+    const: rx_gain
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 472
+    - 356.0
+    rotation: 0
+    state: enabled
+- name: blocks_multiply_const_tx
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: TX Audio Drive Level
+    const: tx_scale
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 984
+    - 68.0
+    rotation: 0
+    state: enabled
+- name: blocks_multiply_xx_cw_pwr
+  id: blocks_multiply_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: CW Audio Envelope Power (x^2)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_inputs: '2'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 864
+    - 528.0
+    rotation: 0
+    state: enabled
+- name: blocks_nlog10_ff_0
+  id: blocks_nlog10_ff
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Convert power to dBFS
+    k: '0'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    n: '10'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1336
+    - 540.0
+    rotation: 0
+    state: enabled
+- name: blocks_pack_k_bits_bb_0
+  id: blocks_pack_k_bits_bb
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    k: '8'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1408
+    - 340.0
+    rotation: 0
+    state: enabled
+- name: blocks_stream_to_tagged_stream_0
+  id: blocks_stream_to_tagged_stream
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    len_tag_key: '"packet_len"'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    packet_len: '64'
+    type: byte
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1536
+    - 332.0
+    rotation: 0
+    state: enabled
+- name: blocks_stream_to_tagged_stream_cw
+  id: blocks_stream_to_tagged_stream
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 10 samples = 50 ms batch
+    len_tag_key: '"packet_len"'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    packet_len: '10'
+    type: byte
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1616
+    - 532.0
+    rotation: 0
+    state: enabled
+- name: dc_blocker_xx_0
+  id: dc_blocker_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Remove audio DC offset
+    length: '256'
+    long_form: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: ff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 664
+    - 348.0
+    rotation: 0
+    state: enabled
+- name: digital_binary_slicer_fb_0
+  id: digital_binary_slicer_fb
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1264
+    - 344.0
+    rotation: 0
+    state: enabled
+- name: digital_symbol_sync_xx_0
+  id: digital_symbol_sync_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: GMSK 4800 bps Symbol Clock Recovery (from DATA2 9600 bps flat discriminator)
+    constellation: digital.constellation_bpsk().base()
+    damping: '1.0'
+    loop_bw: '0.025'
+    max_dev: '0.02'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nfilters: '128'
+    osps: '1'
+    pfb_mf_taps: '[]'
+    resamp_type: digital.IR_MMSE_8TAP
+    sps: sps
+    ted_gain: '1.0'
+    ted_type: digital.TED_ZERO_CROSSING
+    type: ff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 992
+    - 292.0
+    rotation: 0
+    state: enabled
+- name: epy_block_cw_gmsk_audio_tx
+  id: epy_block
+  parameters:
+    _source_code: |
+      import numpy as np
+      import pmt
+      from gnuradio import gr
+      from gnuradio.filter import firdes
+
+
+      class blk(gr.basic_block):
+          """Dual-mode Audio TX Modulator for Traditional Transceivers (IC-9100 etc.).
+
+          - Receives TX PDUs on 'pdus' (TCP :8001 from OpenBirdsOperation):
+            * Auto-detects AX.25/G3RUH 'MORSE:<text>' packets and generates a clean
+              raised-cosine CW audio tone at cw_tone_hz (default 700 Hz, 15 WPM).
+            * All other packets are modulated as 4800 bps Gaussian-filtered baseband
+              audio (for DATA2 9600 bps flat FM modulator input).
+          - Receives raw ASCII text on 'cw_pdus' (TCP :8004) for direct CW audio TX.
+          - Outputs chunked float32 audio PDUs at 48 kHz on 'out'.
+          """
+
+          MORSE_TABLE = {
+              'A': '.-',    'B': '-...',  'C': '-.-.',  'D': '-..',   'E': '.',
+              'F': '..-.',  'G': '--.',   'H': '....',  'I': '..',    'J': '.---',
+              'K': '-.-',   'L': '.-..',  'M': '--',    'N': '-.',    'O': '---',
+              'P': '.--.',  'Q': '--.-',  'R': '.-.',   'S': '...',   'T': '-',
+              'U': '..-',   'V': '...-',  'W': '.--',   'X': '-..-',  'Y': '-.--',
+              'Z': '--..',
+              '0': '-----', '1': '.----', '2': '..---', '3': '...--', '4': '....-',
+              '5': '.....', '6': '-....', '7': '--...', '8': '---..', '9': '----.',
+              '/': '-..-.', '=': '-...-', '.': '.-.-.-', ',': '--..--', '?': '..--..',
+              '-': '-....-',
+          }
+
+          SYNC_WORD = b'\x93\x0b\x51\xde'
+
+          def __init__(self, samp_rate=48000, sps=10, cw_wpm=15, cw_tone_hz=700.0):
+              gr.basic_block.__init__(
+                  self,
+                  name='CW + GMSK Audio TX Modulator',
+                  in_sig=None,
+                  out_sig=None,
+              )
+              self.samp_rate = int(samp_rate)
+              self.sps = int(sps)
+              self.cw_wpm = max(5, int(cw_wpm))
+              self.cw_tone_hz = float(cw_tone_hz)
+
+              g_taps = np.array(firdes.gaussian(1.0, self.sps, 0.5, 4 * self.sps), dtype=np.float64)
+              sq_taps = np.ones(self.sps, dtype=np.float64)
+              self._gmsk_taps = np.convolve(g_taps, sq_taps)
+              self._gmsk_taps /= np.sum(self._gmsk_taps)
+
+              self.message_port_register_in(pmt.intern('pdus'))
+              self.message_port_register_in(pmt.intern('cw_pdus'))
+              self.message_port_register_out(pmt.intern('out'))
+              self.set_msg_handler(pmt.intern('pdus'), self._handle_tx_pdu)
+              self.set_msg_handler(pmt.intern('cw_pdus'), self._handle_cw_pdu)
+
+          def _extract_morse_from_rf_packet(self, raw):
+              if raw.startswith(b'MORSE:'):
+                  return raw[6:].decode('utf-8', errors='ignore').strip()
+
+              idx = raw.find(self.SYNC_WORD)
+              if idx < 0 or idx > 32:
+                  return None
+
+              body = raw[idx + 4:]
+              if len(body) < 32:
+                  return None
+
+              sr = 0x1FFFF
+              nrzi = []
+              for byte in body[:200]:
+                  for shift in range(7, -1, -1):
+                      in_bit = (byte >> shift) & 1
+                      fb = ((sr >> 11) ^ (sr >> 16)) & 1
+                      nrzi.append(in_bit ^ fb)
+                      sr = ((sr << 1) | in_bit) & 0x1FFFF
+
+              prev = 1
+              hdlc = []
+              for b in nrzi:
+                  hdlc.append(1 if b == prev else 0)
+                  prev = b
+
+              in_frame = False
+              ones = 0
+              cur_bits = []
+              frames = []
+              i = 0
+              n = len(hdlc)
+              while i < n:
+                  b = hdlc[i]
+                  i += 1
+                  if b == 1:
+                      ones += 1
+                      if ones == 6:
+                          if i < n and hdlc[i] == 0:
+                              i += 1
+                              if in_frame and len(cur_bits) >= 6:
+                                  fbits = cur_bits[:-6]
+                                  if len(fbits) >= 160:
+                                      fbytes = bytearray()
+                                      for k in range(0, len(fbits) - 7, 8):
+                                          v = 0
+                                          for bit_i in range(8):
+                                              v |= (fbits[k + bit_i] << bit_i)
+                                          fbytes.append(v)
+                                      frames.append(bytes(fbytes))
+                              in_frame = True
+                              cur_bits = []
+                          else:
+                              in_frame = False
+                              cur_bits = []
+                          ones = 0
+                          continue
+                      if in_frame:
+                          cur_bits.append(1)
+                  else:
+                      if ones == 5:
+                          ones = 0
+                          continue
+                      ones = 0
+                      if in_frame:
+                          cur_bits.append(0)
+
+              for f in frames:
+                  if len(f) >= 24 and f[16:22] == b'MORSE:':
+                      return f[22:-2].decode('utf-8', errors='ignore').strip()
+              return None
+
+          def _modulate_cw_audio(self, text):
+              unit_s = 1.2 / float(self.cw_wpm)
+              unit_n = max(1, int(round(unit_s * self.samp_rate)))
+              ramp_n = min(int(round(0.005 * self.samp_rate)), unit_n // 4)
+
+              def make_mark(n_samp):
+                  env = np.ones(n_samp, dtype=np.float32)
+                  if ramp_n > 1 and 2 * ramp_n < n_samp:
+                      t = np.linspace(0.0, np.pi, ramp_n, dtype=np.float32)
+                      rise = 0.5 * (1.0 - np.cos(t))
+                      env[:ramp_n] = rise
+                      env[-ramp_n:] = rise[::-1]
+                  return env
+
+              def make_space(n_samp):
+                  return np.zeros(n_samp, dtype=np.float32)
+
+              segs = [make_space(int(round(0.10 * self.samp_rate)))]
+              morse_tokens = []
+              for w_idx, word in enumerate(text.upper().split()):
+                  if w_idx > 0:
+                      segs.append(make_space(6 * unit_n))
+                      morse_tokens.append('/')
+                  for c_idx, ch in enumerate(word):
+                      code = self.MORSE_TABLE.get(ch)
+                      if not code:
+                          continue
+                      if c_idx > 0:
+                          segs.append(make_space(2 * unit_n))
+                      morse_tokens.append(code)
+                      for sym in code:
+                          segs.append(make_mark(3 * unit_n if sym == '-' else unit_n))
+                          segs.append(make_space(unit_n))
+
+              segs.append(make_space(int(round(0.30 * self.samp_rate))))
+              env = np.concatenate(segs)
+              n_idx = np.arange(len(env), dtype=np.float64)
+              tone = np.sin(2.0 * np.pi * self.cw_tone_hz * n_idx / self.samp_rate)
+              audio = (env * tone).astype(np.float32)
+              dur_s = len(audio) / float(self.samp_rate)
+              print(f'[CW AUDIO TX] "{text}" -> {" ".join(morse_tokens)} ({self.cw_wpm} WPM @ {self.cw_tone_hz:.0f} Hz, {dur_s:.2f} s)', flush=True)
+              return audio
+
+          def _modulate_gmsk_baseband_audio(self, raw):
+              arr = np.frombuffer(raw, dtype=np.uint8)
+              bits = np.unpackbits(arr)
+              nrz = (bits.astype(np.float64) * 2.0) - 1.0
+              upsampled = np.zeros(len(nrz) * self.sps, dtype=np.float64)
+              upsampled[::self.sps] = nrz * self.sps
+              filtered = np.convolve(upsampled, self._gmsk_taps, mode='full').astype(np.float32)
+              tail = np.zeros(int(round(0.005 * self.samp_rate)), dtype=np.float32)
+              print(f'[GMSK AUDIO TX] {len(raw)} bytes -> {len(filtered)} samples', flush=True)
+              return np.concatenate([filtered, tail])
+
+          def _publish_audio(self, audio):
+              chunk_size = 1024  # Safe for pdu_to_tagged_stream default ring buffer
+              for start in range(0, len(audio), chunk_size):
+                  chunk = np.ascontiguousarray(audio[start:start + chunk_size], dtype=np.float32)
+                  vec = pmt.init_f32vector(len(chunk), chunk.tolist())
+                  self.message_port_pub(pmt.intern('out'), pmt.cons(pmt.PMT_NIL, vec))
+
+          def _handle_tx_pdu(self, msg):
+              try:
+                  raw = bytes(pmt.u8vector_elements(pmt.cdr(msg)))
+                  if not raw:
+                      return
+                  morse_text = self._extract_morse_from_rf_packet(raw)
+                  if morse_text:
+                      audio = self._modulate_cw_audio(morse_text)
+                  else:
+                      audio = self._modulate_gmsk_baseband_audio(raw)
+                  self._publish_audio(audio)
+              except Exception as exc:
+                  print(f'[AUDIO TX ERROR] {exc}', flush=True)
+
+          def _handle_cw_pdu(self, msg):
+              try:
+                  raw = bytes(pmt.u8vector_elements(pmt.cdr(msg)))
+                  text = raw.decode('utf-8', errors='ignore').strip()
+                  if text.upper().startswith('MORSE:'):
+                      text = text[6:].strip()
+                  if text:
+                      audio = self._modulate_cw_audio(text)
+                      self._publish_audio(audio)
+              except Exception as exc:
+                  print(f'[CW AUDIO TX ERROR] {exc}', flush=True)
+    affinity: ''
+    alias: ''
+    comment: 'Dual-mode Audio TX Modulator (MORSE:<text> :8001 or raw text :8004 ->
+      700 Hz CW tone; other packets -> 4800 bps GMSK baseband audio)'
+    cw_tone_hz: cw_rx_tone_hz
+    cw_wpm: cw_wpm
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    sps: sps
+  states:
+    _io_cache: "('CW + GMSK Audio TX Modulator', 'blk', [('samp_rate', '48000'), ('sps', '10'), ('cw_wpm', '15'), ('cw_tone_hz', '700.0')], [('pdus', 'message', 1), ('cw_pdus', 'message', 1)], [('out', 'message', 1)], 'Dual-mode Audio TX Modulator for Traditional Transceivers.', ['cw_tone_hz', 'cw_wpm', 'samp_rate', 'sps'])"
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 504
+    - 44.0
+    rotation: 0
+    state: enabled
+- name: low_pass_filter_bb
+  id: low_pass_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    beta: '6.76'
+    comment: Baseband matched LPF for 4800 bps GMSK
+    cutoff_freq: '3600'
+    decim: '1'
+    gain: '1'
+    interp: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    type: fir_filter_fff
+    width: '1200'
+    win: window.WIN_HAMMING
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 816
+    - 308.0
+    rotation: 0
+    state: enabled
+- name: network_socket_pdu_cw
+  id: network_socket_pdu
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: CW RSSI output to OpenBirdsOperation (TCP :8003)
+    host: 127.0.0.1
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    mtu: '1024'
+    port: '8003'
+    tcp_no_delay: 'True'
+    type: TCP_SERVER
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1840
+    - 668.0
+    rotation: 0
+    state: enabled
+- name: network_socket_pdu_cw_tx
+  id: network_socket_pdu
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Optional raw ASCII CW Morse TX input (TCP :8004)
+    host: 127.0.0.1
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    mtu: '1024'
+    port: '8004'
+    tcp_no_delay: 'True'
+    type: TCP_SERVER
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 280
+    - 148.0
+    rotation: 0
+    state: enabled
+- name: network_socket_pdu_rx
+  id: network_socket_pdu
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: RX bitstream output to OpenBirdsOperation (TCP :8002)
+    host: 127.0.0.1
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    mtu: '1024'
+    port: '8002'
+    tcp_no_delay: 'False'
+    type: TCP_SERVER
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1840
+    - 412.0
+    rotation: 0
+    state: enabled
+- name: network_socket_pdu_tx
+  id: network_socket_pdu
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: TX packet input from OpenBirdsOperation (TCP :8001)
+    host: 127.0.0.1
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    mtu: '1024'
+    port: '8001'
+    tcp_no_delay: 'False'
+    type: TCP_SERVER
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 280
+    - 44.0
+    rotation: 0
+    state: enabled
+- name: pdu_pdu_to_tagged_stream_0
+  id: pdu_pdu_to_tagged_stream
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Float32 audio TX stream (CW tone or GMSK baseband)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    tag: packet_len
+    type: float
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 744
+    - 68.0
+    rotation: 0
+    state: enabled
+- name: pdu_tagged_stream_to_pdu_0
+  id: pdu_tagged_stream_to_pdu
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    tag: packet_len
+    type: byte
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1752
+    - 340.0
+    rotation: 0
+    state: enabled
+- name: pdu_tagged_stream_to_pdu_cw
+  id: pdu_tagged_stream_to_pdu
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    tag: packet_len
+    type: byte
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1824
+    - 540.0
+    rotation: 0
+    state: enabled
+- name: qtgui_freq_sink_x_0
+  id: qtgui_freq_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    average: '0.2'
+    axislabels: 'True'
+    bw: samp_rate
+    color1: '"blue"'
+    color10: '"dark blue"'
+    color2: '"red"'
+    color3: '"green"'
+    color4: '"black"'
+    color5: '"cyan"'
+    color6: '"magenta"'
+    color7: '"yellow"'
+    color8: '"dark red"'
+    color9: '"dark green"'
+    comment: Transceiver RX Audio Spectrum
+    ctrlpanel: 'False'
+    fc: '0'
+    fftsize: '1024'
+    freqhalf: 'True'
+    grid: 'True'
+    gui_hint: ''
+    label: Relative Gain
+    label1: Transceiver Audio RX
+    label10: ''''''
+    label2: ''''''
+    label3: ''''''
+    label4: ''''''
+    label5: ''''''
+    label6: ''''''
+    label7: ''''''
+    label8: ''''''
+    label9: ''''''
+    legend: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: '"Transceiver RX Audio Spectrum (IC-9100)"'
+    nconnections: '1'
+    norm_window: 'False'
+    showports: 'False'
+    tr_chan: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_tag: '""'
+    type: float
+    units: dB
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    ymax: '10'
+    ymin: '-120'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 656
+    - 212.0
+    rotation: 0
+    state: enabled
+- name: xmlrpc_server_0
+  id: xmlrpc_server
+  parameters:
+    addr: 127.0.0.1
+    alias: ''
+    comment: Compatibility server for OpenBirdsOperation (Doppler handled via CI-V)
+    port: '8080'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 604.0
+    rotation: 0
+    state: enabled
+connections:
+- - audio_source_0
+  - '0'
+  - blocks_multiply_const_rx
+  - '0'
+- - band_pass_filter_cw
+  - '0'
+  - blocks_multiply_xx_cw_pwr
+  - '0'
+- - band_pass_filter_cw
+  - '0'
+  - blocks_multiply_xx_cw_pwr
+  - '1'
+- - blocks_float_to_char_0
+  - '0'
+  - blocks_stream_to_tagged_stream_cw
+  - '0'
+- - blocks_keep_one_in_n_0
+  - '0'
+  - blocks_nlog10_ff_0
+  - '0'
+- - blocks_moving_average_xx_0
+  - '0'
+  - blocks_keep_one_in_n_0
+  - '0'
+- - blocks_multiply_const_rx
+  - '0'
+  - band_pass_filter_cw
+  - '0'
+- - blocks_multiply_const_rx
+  - '0'
+  - dc_blocker_xx_0
+  - '0'
+- - blocks_multiply_const_rx
+  - '0'
+  - qtgui_freq_sink_x_0
+  - '0'
+- - blocks_multiply_const_tx
+  - '0'
+  - audio_sink_0
+  - '0'
+- - blocks_multiply_xx_cw_pwr
+  - '0'
+  - blocks_moving_average_xx_0
+  - '0'
+- - blocks_nlog10_ff_0
+  - '0'
+  - blocks_float_to_char_0
+  - '0'
+- - blocks_pack_k_bits_bb_0
+  - '0'
+  - blocks_stream_to_tagged_stream_0
+  - '0'
+- - blocks_stream_to_tagged_stream_0
+  - '0'
+  - pdu_tagged_stream_to_pdu_0
+  - '0'
+- - blocks_stream_to_tagged_stream_cw
+  - '0'
+  - pdu_tagged_stream_to_pdu_cw
+  - '0'
+- - dc_blocker_xx_0
+  - '0'
+  - low_pass_filter_bb
+  - '0'
+- - digital_binary_slicer_fb_0
+  - '0'
+  - blocks_pack_k_bits_bb_0
+  - '0'
+- - digital_symbol_sync_xx_0
+  - '0'
+  - digital_binary_slicer_fb_0
+  - '0'
+- - epy_block_cw_gmsk_audio_tx
+  - out
+  - pdu_pdu_to_tagged_stream_0
+  - pdus
+- - low_pass_filter_bb
+  - '0'
+  - digital_symbol_sync_xx_0
+  - '0'
+- - network_socket_pdu_cw_tx
+  - pdus
+  - epy_block_cw_gmsk_audio_tx
+  - cw_pdus
+- - network_socket_pdu_tx
+  - pdus
+  - epy_block_cw_gmsk_audio_tx
+  - pdus
+- - pdu_pdu_to_tagged_stream_0
+  - '0'
+  - blocks_multiply_const_tx
+  - '0'
+- - pdu_tagged_stream_to_pdu_0
+  - pdus
+  - network_socket_pdu_rx
+  - pdus
+- - pdu_tagged_stream_to_pdu_cw
+  - pdus
+  - network_socket_pdu_cw
+  - pdus
+metadata:
+  file_format: 1

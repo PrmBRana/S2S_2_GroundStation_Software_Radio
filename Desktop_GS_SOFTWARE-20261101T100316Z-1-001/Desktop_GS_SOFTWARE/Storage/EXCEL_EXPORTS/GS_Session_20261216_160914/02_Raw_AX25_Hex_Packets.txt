@@ -1,0 +1,35 @@
+﻿# Ground Station Received Raw G3RUH & Decoded AX.25 Hex Packets
+# Exported UTC: 2026-12-16 10:28:05 | Total Frames: 4
+
+# Frame #1 | 2026-12-16 10:25:22.416 UTC | PlutoSDR | GROUND-0 -> 9NS2S2-1 | RAW | CRC=OK RSSI=-62dBm
+# Raw Received G3RUH On-Air Hex:
+22 af 28 cb f4 4b 90 68 5d b5 39 0d b8 0c 89 91 4e b6 8c fc a0 61 03 75 e3 b1 9f 94 63 fb a2 87
+7e 
+72 9c a6 64 a6 64 62 8e a4 9e aa 9c 88 61 03 f0 53 02 fd ba d0 00 00 00 00 00 00 00 00 73 a8 
+7e 
+# Decoded Summary/ASCII: S............
+
+# Frame #2 | 2026-12-16 10:25:29.580 UTC | PlutoSDR | GROUND-0 -> 9NS2S2-1 | ASCII | CRC=OK RSSI=-62dBm
+# Raw Received G3RUH On-Air Hex:
+22 af 28 cb f4 4b 90 68 5d b5 39 0d b8 0c 89 91 73 4e 9c 72 75 5e
+7e 
+72 9c a6 64 a6 64 62 8e a4 9e aa 9c 88 61 03 f0 31 32 33 5d 7f 
+7e 
+# Decoded Summary/ASCII: 123
+
+# Frame #3 | 2026-12-16 10:25:40.025 UTC | PlutoSDR | GROUND-0 -> 9NS2S2-1 | ASCII | CRC=OK RSSI=-76dBm
+# Raw Received G3RUH On-Air Hex:
+22 af 28 cb f4 4b 90 68 5d b5 39 0d b8 0c 89 91 73 4e 9c 72 75 5e
+7e 
+72 9c a6 64 a6 64 62 8e a4 9e aa 9c 88 61 03 f0 31 32 33 5d 7f 
+7e 
+# Decoded Summary/ASCII: 123
+
+# Frame #4 | 2026-12-16 10:26:44.126 UTC | PlutoSDR | GROUND-0 -> 9NS2S2-1 | RAW | CRC=OK RSSI=-61dBm
+# Raw Received G3RUH On-Air Hex:
+22 af 28 cb f4 4b 90 68 5d b5 39 0d b8 0c 89 91 4e b6 8c fc a0 61 03 75 e3 b1 9f 94 63 fb a2 87
+7e 
+72 9c a6 64 a6 64 62 8e a4 9e aa 9c 88 61 03 f0 53 02 fd ba d0 00 00 00 00 00 00 00 00 73 a8 
+7e 
+# Decoded Summary/ASCII: S............
+

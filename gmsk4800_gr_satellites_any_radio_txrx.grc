@@ -1,0 +1,1499 @@
+options:
+  parameters:
+    author: ''
+    catch_exceptions: 'True'
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: Universal SoapySDR TX+RX GMSK 4800 bps + CW Morse Ground Station for gr-satellites
+      & OpenBirds (RX 437.375 MHz, TX 435.313 MHz)
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: gmsk4800_gr_satellites_any_radio_txrx
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: GMSK 4800 + CW Morse Any-Radio TX+RX Ground Station (gr-satellites)
+    window_size: (1920,1080)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 8
+    rotation: 0
+    state: enabled
+blocks:
+- name: baseband_rate
+  id: variable
+  parameters:
+    comment: Baseband DSP rate (48 kS/s)
+    value: baud_rate * sps
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 172.0
+    rotation: 0
+    state: enabled
+- name: baud_rate
+  id: variable
+  parameters:
+    comment: ''
+    value: '4800'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 100.0
+    rotation: 0
+    state: enabled
+- name: cw_tone_hz
+  id: parameter
+  parameters:
+    alias: ''
+    comment: CW baseband offset in Hz (1000 Hz avoids SDR DC notch during TX/RX loopback
+      while staying inside CW RX passband)
+    hide: none
+    label: CW Tone Offset (Hz)
+    short_id: ''
+    type: eng_float
+    value: '1000.0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 820.0
+    rotation: 0
+    state: enabled
+- name: cw_wpm
+  id: parameter
+  parameters:
+    alias: ''
+    comment: CW Morse TX speed in WPM (15 WPM = 80 ms dit, matches OpenBirdsOperation CwMorseDecoder)
+    hide: none
+    label: CW Speed (WPM)
+    short_id: ''
+    type: intx
+    value: '15'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 144
+    - 820.0
+    rotation: 0
+    state: enabled
+- name: loopback_mode
+  id: variable_qtgui_check_box
+  parameters:
+    comment: Checked = TX & RX both on 437.375 MHz (loopback test); Unchecked = Satellite
+      split (TX 435.313 / RX 437.375 MHz)
+    'false': 'False'
+    gui_hint: ''
+    label: Loopback Test (TX = RX = 437.375 MHz)
+    'true': 'True'
+    type: bool
+    value: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 908.0
+    rotation: 0
+    state: enabled
+- name: doppler_rx_hz
+  id: variable
+  parameters:
+    comment: Digital RX Doppler offset (Hz) via XML-RPC
+    value: '0.0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 144
+    - 244.0
+    rotation: 0
+    state: enabled
+- name: doppler_tx_hz
+  id: variable
+  parameters:
+    comment: Digital TX Doppler offset (Hz) via XML-RPC
+    value: '0.0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 144
+    - 388.0
+    rotation: 0
+    state: enabled
+- name: gr_sat_udp_port
+  id: variable
+  parameters:
+    comment: UDP IQ output port for gr-satellites (48 kS/s int16 IQ)
+    value: '7355'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 144
+    - 676.0
+    rotation: 0
+    state: enabled
+- name: resamp_factor
+  id: parameter
+  parameters:
+    alias: ''
+    comment: Upsample/downsample factor (48k <-> 960k; use 20 for RTL-SDR/PlutoSDR/USRP,
+      40 for HackRF=1.92M, 50 for Airspy/Lime=2.4M)
+    hide: none
+    label: Resample Factor
+    short_id: ''
+    type: intx
+    value: '40'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 144
+    - 172.0
+    rotation: 0
+    state: enabled
+- name: rx_antenna
+  id: parameter
+  parameters:
+    alias: ''
+    comment: RX antenna (leave empty for default, or RX, RX2, LNAW)
+    hide: none
+    label: RX Antenna
+    short_id: ''
+    type: str
+    value: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 144
+    - 532.0
+    rotation: 0
+    state: enabled
+- name: rx_freq
+  id: variable
+  parameters:
+    comment: GS RX Downlink (matches Mission/config.h)
+    value: 437.375e6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 136
+    - 316.0
+    rotation: 0
+    state: enabled
+- name: rx_gain
+  id: variable_qtgui_range
+  parameters:
+    comment: Keep signal peak between -15 and -25 dBFS (avoid >0 dBFS clipping)
+    gui_hint: ''
+    label: RX Gain (dB)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '1'
+    stop: '71'
+    value: '15'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 388.0
+    rotation: 0
+    state: enabled
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: SDR hardware rate (48 kS/s * resamp_factor = 960 kS/s default)
+    value: baseband_rate * resamp_factor
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 244.0
+    rotation: 0
+    state: enabled
+- name: sdr_dev_args
+  id: parameter
+  parameters:
+    alias: ''
+    comment: Extra device args (leave empty for USB auto-detect, or uri=ip:192.168.2.1
+      for PlutoSDR)
+    hide: none
+    label: SDR Device Args
+    short_id: ''
+    type: str
+    value: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 144
+    - 460.0
+    rotation: 0
+    state: enabled
+- name: sdr_driver
+  id: parameter
+  parameters:
+    alias: ''
+    comment: 'SDR driver: rtlsdr, plutosdr, hackrf, lime, uhd, bladerf, airspy, sdrplay'
+    hide: none
+    label: SDR Driver
+    short_id: ''
+    type: str
+    value: hackrf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 740.0
+    rotation: 0
+    state: enabled
+- name: sps
+  id: variable
+  parameters:
+    comment: Samples per symbol
+    value: '10'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 112
+    - 100.0
+    rotation: 0
+    state: enabled
+- name: tx_antenna
+  id: parameter
+  parameters:
+    alias: ''
+    comment: TX antenna (leave empty for default, or TX, TX/RX, BAND1)
+    hide: none
+    label: TX Antenna
+    short_id: ''
+    type: str
+    value: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 144
+    - 604.0
+    rotation: 0
+    state: enabled
+- name: tx_freq
+  id: variable
+  parameters:
+    comment: GS TX Uplink (matches Mission/config.h)
+    value: 435.313e6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 316.0
+    rotation: 0
+    state: enabled
+- name: tx_gain
+  id: variable_qtgui_range
+  parameters:
+    comment: TX hardware gain in dB (when TX chain is enabled)
+    gui_hint: ''
+    label: TX Gain (dB)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '1'
+    stop: '60'
+    value: '40'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 144
+    - 748.0
+    rotation: 0
+    state: enabled
+- name: tx_scale
+  id: variable_qtgui_range
+  parameters:
+    comment: Baseband TX digital amplitude (full-scale is +/-1.0; 0.9 = max clean)
+    gui_hint: ''
+    label: TX Digital Scale (0.9 = Max Clean)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0.1'
+    step: '0.05'
+    stop: '1.0'
+    value: '0.9'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 604.0
+    rotation: 0
+    state: enabled
+- name: blocks_complex_to_interleaved_short_0
+  id: blocks_complex_to_interleaved_short
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Convert 48 kS/s IQ to int16 for gr-satellites --udp --iq
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    scale_factor: '32767.0'
+    vector_output: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 768
+    - 668.0
+    rotation: 0
+    state: enabled
+- name: blocks_complex_to_mag_squared_0
+  id: blocks_complex_to_mag_squared
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: CW Envelope Power
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 536
+    - 516.0
+    rotation: 0
+    state: enabled
+- name: blocks_float_to_char_0
+  id: blocks_float_to_char
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Signed dBFS byte (-128..0)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    scale: '1'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1200
+    - 516.0
+    rotation: 0
+    state: enabled
+- name: blocks_keep_one_in_n_0
+  id: blocks_keep_one_in_n
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 200 Hz RSSI rate (5 ms/sample)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    n: '240'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 920
+    - 516.0
+    rotation: 0
+    state: enabled
+- name: blocks_moving_average_xx_0
+  id: blocks_moving_average_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 5 ms average (240 samples @ 48 kS/s)
+    length: '240'
+    max_iter: '4000'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    scale: 1.0/240.0
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 728
+    - 492.0
+    rotation: 0
+    state: enabled
+- name: blocks_multiply_const_vxx_0
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Near full-scale GMSK TX amplitude (<=1.0; select all 7 TX blocks and
+      press E in GRC to enable)
+    const: tx_scale
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1168
+    - 68.0
+    rotation: 0
+    state: enabled
+- name: blocks_nlog10_ff_0
+  id: blocks_nlog10_ff
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Convert power to dBFS
+    k: '0'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    n: '10'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1072
+    - 516.0
+    rotation: 0
+    state: enabled
+- name: blocks_pack_k_bits_bb_0
+  id: blocks_pack_k_bits_bb
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    k: '8'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1168
+    - 260.0
+    rotation: 0
+    state: enabled
+- name: blocks_rotator_cc_0
+  id: blocks_rotator_cc
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Digital TX Doppler shift (glitch-free; disabled by default for RX-only
+      SDRs)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    phase_inc: 2.0 * 3.141592653589793 * doppler_tx_hz / samp_rate
+    tag_inc_update: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1152
+    - 132.0
+    rotation: 0
+    state: enabled
+- name: blocks_stream_to_tagged_stream_0
+  id: blocks_stream_to_tagged_stream
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    len_tag_key: '"packet_len"'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    packet_len: '64'
+    type: byte
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1160
+    - 372.0
+    rotation: 0
+    state: enabled
+- name: blocks_stream_to_tagged_stream_cw
+  id: blocks_stream_to_tagged_stream
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 10 samples = 50 ms batch
+    len_tag_key: '"packet_len"'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    packet_len: '10'
+    type: byte
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1352
+    - 508.0
+    rotation: 0
+    state: enabled
+- name: dc_blocker_xx_0
+  id: dc_blocker_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Auto-removes SDR/Sat crystal freq offset (25 symbols)
+    length: '256'
+    long_form: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: ff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 960
+    - 348.0
+    rotation: 0
+    state: enabled
+- name: digital_binary_slicer_fb_0
+  id: digital_binary_slicer_fb
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1696
+    - 240.0
+    rotation: 0
+    state: enabled
+- name: digital_gfsk_demod_0
+  id: analog_quadrature_demod_cf
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: FM demod (fdev=1200 Hz @ 48 kS/s)
+    gain: baseband_rate/(2*3.14159265*1200)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 768
+    - 356.0
+    rotation: 0
+    state: enabled
+- name: epy_block_cw_gmsk_tx
+  id: epy_block
+  parameters:
+    _source_code: |
+      import numpy as np
+      import pmt
+      from gnuradio import gr
+      from gnuradio.filter import firdes
+
+
+      class blk(gr.basic_block):
+          """Dual-mode TX Modulator: CW Morse OOK + GMSK 4800 bps.
+
+          - Receives TX PDUs on 'pdus' (TCP :8001 from OpenBirdsOperation):
+            * Automatically inspects AX.25/G3RUH packets for 'MORSE:<text>'
+              (sent by OpenBirdsOperation's Morse test mode) and transmits real
+              raised-cosine OOK CW at cw_wpm (default 15 WPM = 80 ms dit).
+            * All other packets are modulated as GMSK 4800 bps (bt=0.5, h=0.5).
+          - Receives raw ASCII text PDUs on 'cw_pdus' (TCP :8004) and transmits
+            them directly as CW Morse OOK.
+          - Outputs chunked complex64 baseband PDUs at samp_rate (48 kS/s) on 'out'.
+          """
+
+          MORSE_TABLE = {
+              'A': '.-',    'B': '-...',  'C': '-.-.',  'D': '-..',   'E': '.',
+              'F': '..-.',  'G': '--.',   'H': '....',  'I': '..',    'J': '.---',
+              'K': '-.-',   'L': '.-..',  'M': '--',    'N': '-.',    'O': '---',
+              'P': '.--.',  'Q': '--.-',  'R': '.-.',   'S': '...',   'T': '-',
+              'U': '..-',   'V': '...-',  'W': '.--',   'X': '-..-',  'Y': '-.--',
+              'Z': '--..',
+              '0': '-----', '1': '.----', '2': '..---', '3': '...--', '4': '....-',
+              '5': '.....', '6': '-....', '7': '--...', '8': '---..', '9': '----.',
+              '/': '-..-.', '=': '-...-', '.': '.-.-.-', ',': '--..--', '?': '..--..',
+              '-': '-....-',
+          }
+
+          SYNC_WORD = b'\x93\x0b\x51\xde'
+
+          def __init__(self, samp_rate=48000, sps=10, cw_wpm=15, cw_tone_hz=0.0):
+              gr.basic_block.__init__(
+                  self,
+                  name='CW + GMSK TX Modulator',
+                  in_sig=None,
+                  out_sig=None,
+              )
+              self.samp_rate = int(samp_rate)
+              self.sps = int(sps)
+              self.cw_wpm = max(5, int(cw_wpm))
+              self.cw_tone_hz = float(cw_tone_hz)
+              self.sensitivity = 0.15708  # pi / (2 * sps) for h=0.5 GMSK @ sps=10
+
+              # Precompute GMSK Gaussian * rectangular pulse-shaping taps (matches digital.gfsk_mod)
+              g_taps = np.array(firdes.gaussian(1.0, self.sps, 0.5, 4 * self.sps), dtype=np.float64)
+              sq_taps = np.ones(self.sps, dtype=np.float64)
+              self._gmsk_taps = np.convolve(g_taps, sq_taps)
+              self._gmsk_taps /= np.sum(self._gmsk_taps)
+
+              self.message_port_register_in(pmt.intern('pdus'))
+              self.message_port_register_in(pmt.intern('cw_pdus'))
+              self.message_port_register_out(pmt.intern('out'))
+              self.set_msg_handler(pmt.intern('pdus'), self._handle_tx_pdu)
+              self.set_msg_handler(pmt.intern('cw_pdus'), self._handle_cw_pdu)
+
+          def _extract_morse_from_rf_packet(self, raw):
+              """Return Morse text if raw is 'MORSE:<text>' or an OpenBirds AX.25 'MORSE:' frame."""
+              if raw.startswith(b'MORSE:'):
+                  return raw[6:].decode('utf-8', errors='ignore').strip()
+
+              idx = raw.find(self.SYNC_WORD)
+              if idx < 0 or idx > 32:
+                  return None
+
+              body = raw[idx + 4:]
+              if len(body) < 32:
+                  return None
+
+              # 1. G3RUH descramble (1 + x^12 + x^17, initial SR = 0x1FFFF, MSB-first)
+              sr = 0x1FFFF
+              nrzi = []
+              for byte in body[:200]:
+                  for shift in range(7, -1, -1):
+                      in_bit = (byte >> shift) & 1
+                      fb = ((sr >> 11) ^ (sr >> 16)) & 1
+                      nrzi.append(in_bit ^ fb)
+                      sr = ((sr << 1) | in_bit) & 0x1FFFF
+
+              # 2. NRZ-I decode (matches PlutoSdrLink.EncodeRfPacket initial state = 1)
+              prev = 1
+              hdlc = []
+              for b in nrzi:
+                  hdlc.append(1 if b == prev else 0)
+                  prev = b
+
+              # 3. HDLC deframe (flags 0x7E = 01111110, bit unstuffing, LSB-first bytes)
+              in_frame = False
+              ones = 0
+              cur_bits = []
+              frames = []
+              i = 0
+              n = len(hdlc)
+              while i < n:
+                  b = hdlc[i]
+                  i += 1
+                  if b == 1:
+                      ones += 1
+                      if ones == 6:
+                          # Flag (01111110) or abort
+                          if i < n and hdlc[i] == 0:
+                              i += 1
+                              if in_frame and len(cur_bits) >= 6:
+                                  # Strip the 6 trailing 1-bits that belonged to this flag
+                                  fbits = cur_bits[:-6]
+                                  if len(fbits) >= 160:
+                                      fbytes = bytearray()
+                                      for k in range(0, len(fbits) - 7, 8):
+                                          v = 0
+                                          for bit_i in range(8):
+                                              v |= (fbits[k + bit_i] << bit_i)
+                                          fbytes.append(v)
+                                      frames.append(bytes(fbytes))
+                              in_frame = True
+                              cur_bits = []
+                          else:
+                              in_frame = False
+                              cur_bits = []
+                          ones = 0
+                          continue
+                      if in_frame:
+                          cur_bits.append(1)
+                  else:
+                      if ones == 5:
+                          # Stuffed 0 bit -> drop
+                          ones = 0
+                          continue
+                      ones = 0
+                      if in_frame:
+                          cur_bits.append(0)
+
+              # 4. Check AX.25 UI payload (16-byte header + payload + 2-byte FCS)
+              for f in frames:
+                  if len(f) >= 24 and f[16:22] == b'MORSE:':
+                      return f[22:-2].decode('utf-8', errors='ignore').strip()
+              return None
+
+          def _modulate_cw(self, text):
+              """Generate raised-cosine shaped OOK CW complex64 baseband samples."""
+              unit_s = 1.2 / float(self.cw_wpm)  # 15 WPM -> 0.080 s (80 ms dit)
+              unit_n = max(1, int(round(unit_s * self.samp_rate)))
+              ramp_n = min(int(round(0.005 * self.samp_rate)), unit_n // 4)
+
+              def make_mark(n_samp):
+                  env = np.ones(n_samp, dtype=np.float32)
+                  if ramp_n > 1 and 2 * ramp_n < n_samp:
+                      t = np.linspace(0.0, np.pi, ramp_n, dtype=np.float32)
+                      rise = 0.5 * (1.0 - np.cos(t))
+                      env[:ramp_n] = rise
+                      env[-ramp_n:] = rise[::-1]
+                  return env
+
+              def make_space(n_samp):
+                  return np.zeros(n_samp, dtype=np.float32)
+
+              # Leading 100 ms silence for clean SDR TX ramp-up
+              segs = [make_space(int(round(0.10 * self.samp_rate)))]
+              morse_tokens = []
+              words = text.upper().split()
+              for w_idx, word in enumerate(words):
+                  if w_idx > 0:
+                      # Word gap = 7 units (we already added 1 unit after previous symbol -> add 6)
+                      segs.append(make_space(6 * unit_n))
+                      morse_tokens.append('/')
+                  for c_idx, ch in enumerate(word):
+                      code = self.MORSE_TABLE.get(ch)
+                      if not code:
+                          continue
+                      if c_idx > 0:
+                          # Inter-char gap = 3 units (1 already added -> add 2)
+                          segs.append(make_space(2 * unit_n))
+                      morse_tokens.append(code)
+                      for s_idx, sym in enumerate(code):
+                          segs.append(make_mark(3 * unit_n if sym == '-' else unit_n))
+                          # Intra-char space = 1 unit after every element
+                          segs.append(make_space(unit_n))
+
+              # Trailing 300 ms silence so receiver flushes the final character
+              segs.append(make_space(int(round(0.30 * self.samp_rate))))
+
+              env = np.concatenate(segs)
+              if abs(self.cw_tone_hz) > 1e-3:
+                  n_idx = np.arange(len(env), dtype=np.float64)
+                  carrier = np.exp(1j * 2.0 * np.pi * self.cw_tone_hz * n_idx / self.samp_rate)
+                  iq = (env * carrier).astype(np.complex64)
+              else:
+                  iq = env.astype(np.complex64)
+
+              dur_s = len(iq) / float(self.samp_rate)
+              print(f'[CW TX] "{text}" -> {" ".join(morse_tokens)} ({self.cw_wpm} WPM, {dur_s:.2f} s)', flush=True)
+              return iq
+
+          def _modulate_gmsk(self, raw):
+              """Generate GMSK 4800 bps complex64 baseband samples matching digital.gfsk_mod."""
+              arr = np.frombuffer(raw, dtype=np.uint8)
+              bits = np.unpackbits(arr)  # MSB-first, matching digital.gfsk_mod(do_unpack=True)
+              nrz = (bits.astype(np.float64) * 2.0) - 1.0
+              # Upsample by sps (repeat NRZ symbols) and Gaussian-filter
+              upsampled = np.zeros(len(nrz) * self.sps, dtype=np.float64)
+              upsampled[::self.sps] = nrz * self.sps
+              filtered = np.convolve(upsampled, self._gmsk_taps, mode='full')
+              phase = np.cumsum(filtered * self.sensitivity)
+              iq = np.exp(1j * phase).astype(np.complex64)
+              # 50 ms zero tail so downstream resampler & SDR TX sink flush every GMSK packet completely
+              tail = np.zeros(int(round(0.050 * self.samp_rate)), dtype=np.complex64)
+              print(f'[GMSK TX] {len(raw)} bytes -> {len(iq)} samples', flush=True)
+              return np.concatenate([iq, tail])
+
+          def _publish_iq(self, iq):
+              chunk_size = 1024  # Safe for pdu_to_tagged_stream default ring buffer (<=4096 complex samples)
+              for start in range(0, len(iq), chunk_size):
+                  chunk = np.ascontiguousarray(iq[start:start + chunk_size], dtype=np.complex64)
+                  vec = pmt.init_c32vector(len(chunk), chunk.tolist())
+                  self.message_port_pub(pmt.intern('out'), pmt.cons(pmt.PMT_NIL, vec))
+
+          def _handle_tx_pdu(self, msg):
+              try:
+                  raw = bytes(pmt.u8vector_elements(pmt.cdr(msg)))
+                  if not raw:
+                      return
+                  morse_text = self._extract_morse_from_rf_packet(raw)
+                  if morse_text:
+                      iq = self._modulate_cw(morse_text)
+                  else:
+                      iq = self._modulate_gmsk(raw)
+                  self._publish_iq(iq)
+              except Exception as exc:
+                  print(f'[TX MOD ERROR] {exc}', flush=True)
+
+          def _handle_cw_pdu(self, msg):
+              try:
+                  raw = bytes(pmt.u8vector_elements(pmt.cdr(msg)))
+                  text = raw.decode('utf-8', errors='ignore').strip()
+                  if text.upper().startswith('MORSE:'):
+                      text = text[6:].strip()
+                  if text:
+                      iq = self._modulate_cw(text)
+                      self._publish_iq(iq)
+              except Exception as exc:
+                  print(f'[CW TX ERROR] {exc}', flush=True)
+    affinity: ''
+    alias: ''
+    comment: 'Dual-mode TX Modulator (auto-detects MORSE:<text> from OpenBirds :8001
+      or raw text :8004 -> 15 WPM CW OOK; all other packets -> GMSK 4800 bps)'
+    cw_tone_hz: cw_tone_hz
+    cw_wpm: cw_wpm
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: baseband_rate
+    sps: sps
+  states:
+    _io_cache: "('CW + GMSK TX Modulator', 'blk', [('samp_rate', '48000'), ('sps', '10'), ('cw_wpm', '15'), ('cw_tone_hz', '0.0')], [('pdus', 'message', 1), ('cw_pdus', 'message', 1)], [('out', 'message', 1)], 'Dual-mode TX Modulator for CW Morse OOK and GMSK 4800 bps.', ['cw_tone_hz', 'cw_wpm', 'samp_rate', 'sps'])"
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 504
+    - 44.0
+    rotation: 0
+    state: enabled
+- name: digital_symbol_sync_xx_0
+  id: digital_symbol_sync_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: GMSK 4800 bps Symbol Clock Recovery
+    constellation: digital.constellation_bpsk().base()
+    damping: '1.0'
+    loop_bw: '0.025'
+    max_dev: '0.02'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nfilters: '128'
+    osps: '1'
+    pfb_mf_taps: '[]'
+    resamp_type: digital.IR_MMSE_8TAP
+    sps: sps
+    ted_gain: '1.0'
+    ted_type: digital.TED_ZERO_CROSSING
+    type: ff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1384
+    - 276.0
+    rotation: 0
+    state: enabled
+- name: low_pass_filter_0
+  id: freq_xlating_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    center_freq: doppler_rx_hz
+    comment: Digital RX Doppler shift + Decimate samp_rate -> 48k (20 kHz BW)
+    decim: resamp_factor
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    taps: firdes.low_pass(1, samp_rate, 10000, 4000)
+    type: ccc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 536
+    - 300.0
+    rotation: 0
+    state: enabled
+- name: low_pass_filter_bb
+  id: low_pass_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    beta: '6.76'
+    comment: Baseband matched LPF for 4800 bps GMSK
+    cutoff_freq: '3600'
+    decim: '1'
+    gain: '1'
+    interp: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: baseband_rate
+    type: fir_filter_fff
+    width: '1200'
+    win: window.WIN_HAMMING
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1128
+    - 308.0
+    rotation: 0
+    state: enabled
+- name: network_socket_pdu_cw
+  id: network_socket_pdu
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: CW RSSI output to OpenBirdsOperation (TCP :8003)
+    host: 127.0.0.1
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    mtu: '1024'
+    port: '8003'
+    tcp_no_delay: 'True'
+    type: TCP_SERVER
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1840
+    - 548.0
+    rotation: 0
+    state: enabled
+- name: network_socket_pdu_cw_tx
+  id: network_socket_pdu
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Optional raw ASCII CW Morse TX input (TCP :8004, e.g. echo "CQ DE 9NS2S2"
+      | nc 127.0.0.1 8004)
+    host: 127.0.0.1
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    mtu: '1024'
+    port: '8004'
+    tcp_no_delay: 'True'
+    type: TCP_SERVER
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 280
+    - 148.0
+    rotation: 0
+    state: enabled
+- name: network_socket_pdu_rx
+  id: network_socket_pdu
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: RX bitstream output to GS Bridge (TCP :8002)
+    host: 127.0.0.1
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    mtu: '1024'
+    port: '8002'
+    tcp_no_delay: 'False'
+    type: TCP_SERVER
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1752
+    - 380.0
+    rotation: 0
+    state: enabled
+- name: network_socket_pdu_tx
+  id: network_socket_pdu
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: TX packet input from GS Bridge (TCP :8001; disabled by default for RX-only
+      SDRs)
+    host: 127.0.0.1
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    mtu: '1024'
+    port: '8001'
+    tcp_no_delay: 'False'
+    type: TCP_SERVER
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 280
+    - 44.0
+    rotation: 0
+    state: enabled
+- name: network_udp_sink_gr_sat
+  id: network_udp_sink
+  parameters:
+    addr: 127.0.0.1
+    affinity: ''
+    alias: ''
+    comment: Stream 48 kS/s int16 IQ to gr-satellites on UDP :7355
+    header: '0'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    payloadsize: '1472'
+    port: gr_sat_udp_port
+    send_eof: 'False'
+    type: short
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1032
+    - 652.0
+    rotation: 0
+    state: enabled
+- name: pdu_pdu_to_tagged_stream_0
+  id: pdu_pdu_to_tagged_stream
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Complex64 baseband TX stream (GMSK 4800 bps or 15 WPM CW OOK)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    tag: packet_len
+    type: complex
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 744
+    - 68.0
+    rotation: 0
+    state: enabled
+- name: pdu_tagged_stream_to_pdu_0
+  id: pdu_tagged_stream_to_pdu
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    tag: packet_len
+    type: byte
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1424
+    - 452.0
+    rotation: 0
+    state: enabled
+- name: pdu_tagged_stream_to_pdu_cw
+  id: pdu_tagged_stream_to_pdu
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    tag: packet_len
+    type: byte
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1584
+    - 516.0
+    rotation: 0
+    state: enabled
+- name: qtgui_freq_sink_x_0
+  id: qtgui_freq_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    average: '0.2'
+    axislabels: 'True'
+    bw: baseband_rate
+    color1: '"blue"'
+    color10: '"dark blue"'
+    color2: '"red"'
+    color3: '"green"'
+    color4: '"black"'
+    color5: '"cyan"'
+    color6: '"magenta"'
+    color7: '"yellow"'
+    color8: '"dark red"'
+    color9: '"dark green"'
+    comment: Downlink Spectrum Monitor
+    ctrlpanel: 'False'
+    fc: rx_freq + doppler_rx_hz
+    fftsize: '1024'
+    freqhalf: 'True'
+    grid: 'True'
+    gui_hint: ''
+    label: Relative Gain
+    label1: Downlink RX
+    label10: ''''''
+    label2: ''''''
+    label3: ''''''
+    label4: ''''''
+    label5: ''''''
+    label6: ''''''
+    label7: ''''''
+    label8: ''''''
+    label9: ''''''
+    legend: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: '"Downlink RX Spectrum (48 kHz Baseband)"'
+    nconnections: '1'
+    norm_window: 'False'
+    showports: 'False'
+    tr_chan: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_tag: '""'
+    type: complex
+    units: dB
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    ymax: '10'
+    ymin: '-120'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 768
+    - 204.0
+    rotation: 0
+    state: enabled
+- name: rational_resampler_xxx_0
+  id: rational_resampler_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Upsample 48 kS/s -> samp_rate (disabled by default for RX-only SDRs)
+    decim: '1'
+    fbw: '0'
+    interp: resamp_factor
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    taps: firdes.low_pass(resamp_factor, samp_rate, 12000, 8000)
+    type: ccc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 960
+    - 44.0
+    rotation: 0
+    state: enabled
+- name: soapy_custom_sink_0
+  id: soapy_custom_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    antenna0: tx_antenna
+    antenna1: ''
+    bandwidth0: '200000'
+    bandwidth1: '0'
+    center_freq0: rx_freq if loopback_mode else tx_freq
+    center_freq1: '0'
+    comment: Universal SoapySDR TX Sink (disabled by default for RX-only SDRs; select
+      all 7 TX blocks and press E in GRC to enable)
+    dc_offset0: '0'
+    dc_offset1: '0'
+    dev_args: sdr_dev_args
+    driver: sdr_driver
+    freq_correction0: '0'
+    freq_correction1: '0'
+    gain0: tx_gain
+    gain1: '0'
+    iq_balance0: '0'
+    iq_balance1: '0'
+    nchan: '1'
+    samp_rate: samp_rate
+    settings0: ''
+    settings1: ''
+    stream_args: ''
+    tune_args0: ''
+    tune_args1: ''
+    type: fc32
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1376
+    - 44.0
+    rotation: 0
+    state: enabled
+- name: soapy_custom_source_0
+  id: soapy_custom_source
+  parameters:
+    affinity: ''
+    agc0: 'False'
+    agc1: 'False'
+    alias: ''
+    antenna0: rx_antenna
+    antenna1: ''
+    bandwidth0: '200000'
+    bandwidth1: '0'
+    center_freq0: rx_freq
+    center_freq1: '0'
+    comment: Universal SoapySDR RX Source (works with RTL-SDR, PlutoSDR, HackRF, LimeSDR,
+      USRP, BladeRF, Airspy, SDRplay)
+    dc_offset0: '0'
+    dc_offset1: '0'
+    dc_removal0: 'True'
+    dc_removal1: 'True'
+    dev_args: sdr_dev_args
+    driver: sdr_driver
+    freq_correction0: '0'
+    freq_correction1: '0'
+    gain0: rx_gain
+    gain1: '0'
+    iq_balance0: '0'
+    iq_balance1: '0'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nchan: '1'
+    samp_rate: samp_rate
+    settings0: ''
+    settings1: ''
+    stream_args: ''
+    tune_args0: ''
+    tune_args1: ''
+    type: fc32
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 280
+    - 268.0
+    rotation: 0
+    state: enabled
+- name: xmlrpc_server_0
+  id: xmlrpc_server
+  parameters:
+    addr: 127.0.0.1
+    alias: ''
+    comment: Receives live Doppler updates from OpenBirdsOperation / Gpredict
+    port: '8080'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 508.0
+    rotation: 0
+    state: enabled
+connections:
+- - blocks_complex_to_interleaved_short_0
+  - '0'
+  - network_udp_sink_gr_sat
+  - '0'
+- - blocks_complex_to_mag_squared_0
+  - '0'
+  - blocks_moving_average_xx_0
+  - '0'
+- - blocks_float_to_char_0
+  - '0'
+  - blocks_stream_to_tagged_stream_cw
+  - '0'
+- - blocks_keep_one_in_n_0
+  - '0'
+  - blocks_nlog10_ff_0
+  - '0'
+- - blocks_moving_average_xx_0
+  - '0'
+  - blocks_keep_one_in_n_0
+  - '0'
+- - blocks_multiply_const_vxx_0
+  - '0'
+  - soapy_custom_sink_0
+  - '0'
+- - blocks_nlog10_ff_0
+  - '0'
+  - blocks_float_to_char_0
+  - '0'
+- - blocks_pack_k_bits_bb_0
+  - '0'
+  - blocks_stream_to_tagged_stream_0
+  - '0'
+- - blocks_rotator_cc_0
+  - '0'
+  - blocks_multiply_const_vxx_0
+  - '0'
+- - blocks_stream_to_tagged_stream_0
+  - '0'
+  - pdu_tagged_stream_to_pdu_0
+  - '0'
+- - blocks_stream_to_tagged_stream_cw
+  - '0'
+  - pdu_tagged_stream_to_pdu_cw
+  - '0'
+- - dc_blocker_xx_0
+  - '0'
+  - low_pass_filter_bb
+  - '0'
+- - digital_binary_slicer_fb_0
+  - '0'
+  - blocks_pack_k_bits_bb_0
+  - '0'
+- - digital_gfsk_demod_0
+  - '0'
+  - dc_blocker_xx_0
+  - '0'
+- - epy_block_cw_gmsk_tx
+  - out
+  - pdu_pdu_to_tagged_stream_0
+  - pdus
+- - network_socket_pdu_cw_tx
+  - pdus
+  - epy_block_cw_gmsk_tx
+  - cw_pdus
+- - digital_symbol_sync_xx_0
+  - '0'
+  - digital_binary_slicer_fb_0
+  - '0'
+- - low_pass_filter_0
+  - '0'
+  - blocks_complex_to_interleaved_short_0
+  - '0'
+- - low_pass_filter_0
+  - '0'
+  - blocks_complex_to_mag_squared_0
+  - '0'
+- - low_pass_filter_0
+  - '0'
+  - digital_gfsk_demod_0
+  - '0'
+- - low_pass_filter_0
+  - '0'
+  - qtgui_freq_sink_x_0
+  - '0'
+- - low_pass_filter_bb
+  - '0'
+  - digital_symbol_sync_xx_0
+  - '0'
+- - network_socket_pdu_tx
+  - pdus
+  - epy_block_cw_gmsk_tx
+  - pdus
+- - pdu_pdu_to_tagged_stream_0
+  - '0'
+  - rational_resampler_xxx_0
+  - '0'
+- - pdu_tagged_stream_to_pdu_0
+  - pdus
+  - network_socket_pdu_rx
+  - pdus
+- - pdu_tagged_stream_to_pdu_cw
+  - pdus
+  - network_socket_pdu_cw
+  - pdus
+- - rational_resampler_xxx_0
+  - '0'
+  - blocks_rotator_cc_0
+  - '0'
+- - soapy_custom_source_0
+  - '0'
+  - low_pass_filter_0
+  - '0'
+metadata:
+  file_format: 1

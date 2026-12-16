@@ -1,0 +1,83 @@
+﻿
+
+Welcome to Pluto
+
+pluto login: 
+
+Welcome to Pluto
+
+pluto login: PA HP
+Password: 
+STATUS
+
+Login incorrect
+pluto login: [PLUTO SDR] Connected directly to GNU Radio (127.0.0.1:8001 TX / :8002 RX / :8003 CW)
+[PLUTO SDR] Ready | GMSK 4800 bps + CW Morse | Uplink 435.313 MHz | Downlink 437.375 MHz
+{"type":"CWSIG","on":0,"rssi":-76}
+{"type":"CWSIG","on":0,"rssi":-76}
+{"type":"CWSIG","on":0,"rssi":-75}
+{"type":"CWSIG","on":0,"rssi":-74}
+{"type":"CWSIG","on":0,"rssi":-76}
+{"type":"CWSIG","on":0,"rssi":-76}
+{"type":"CWSIG","on":0,"rssi":-75}
+{"type":"CWSIG","on":0,"rssi":-76}
+{"type":"CWSIG","on":0,"rssi":-74}
+{"type":"CWSIG","on":0,"rssi":-74}
+{"type":"CWSIG","on":0,"rssi":-75}
+{"type":"CWSIG","on":0,"rssi":-75}
+{"type":"CWSIG","on":0,"rssi":-77}
+{"type":"CWSIG","on":0,"rssi":-75}
+{"type":"CWSIG","on":0,"rssi":-76}
+{"type":"CWSIG","on":0,"rssi":-76}
+{"type":"CWSIG","on":0,"rssi":-74}
+{"type":"CWSIG","on":0,"rssi":-73}
+{"type":"CWSIG","on":0,"rssi":-76}
+{"type":"CWSIG","on":0,"rssi":-76}
+{"type":"CWSIG","on":0,"rssi":-75}
+{"type":"CWSIG","on":0,"rssi":-76}
+{"type":"CWSIG","on":0,"rssi":-75}
+{"type":"CWSIG","on":0,"rssi":-75}
+{"type":"CWSIG","on":0,"rssi":-74}
+{"type":"CWSIG","on":0,"rssi":-76}
+{"type":"CWSIG","on":0,"rssi":-77}
+{"type":"CWSIG","on":0,"rssi":-75}
+{"type":"CWSIG","on":0,"rssi":-74}
+{"type":"CWSIG","on":0,"rssi":-76}
+{"type":"CWSIG","on":0,"rssi":-77}
+{"type":"CWSIG","on":0,"rssi":-73}
+{"type":"CWSIG","on":0,"rssi":-76}
+{"type":"CWSIG","on":0,"rssi":-74}
+>>> [PLUTO TX] DPM: My name is prem (15B payload -> 236B RF sent)
+{"type":"CWSIG","on":0,"rssi":-76}
+{"type":"CWSIG","on":0,"rssi":-75}
+[DUMMY TX] My name is prem
+{"type":"CWSIG","on":0,"rssi":-75}
+{"type":"CWSIG","on":0,"rssi":-74}
+{"type":"CWSIG","on":0,"rssi":-76}
+{"type":"CWSIG","on":0,"rssi":-75}
+{"type":"CWSIG","on":0,"rssi":-73}
+{"type":"CWSIG","on":0,"rssi":-76}
+{"type":"CWSIG","on":0,"rssi":-75}
+>>> [PLUTO TX] DPM: My name is prem (15B payload -> 236B RF sent)
+{"type":"CWSIG","on":1,"rssi":-60}
+[PLUTO RX-DIAG] Sync 93 0B 51 DE detected (inv=0, bitErrs=2)
+[GS RX] *** AX.25 DECODE OK (GROUND-0 -> 9NS2S2-1, 15 B payload) ***
+  HEX : 4D 79 20 6E 61 6D 65 20 69 73 20 70 72 65 6D
+  TEXT: My name is prem
+[DUMMY TX] My name is prem
+{"type":"CWSIG","on":1,"rssi":-74}
+{"type":"CWCAR","ms":1675,"rssi":-75}
+>>> [PLUTO TX] DPM: My name is prem (15B payload -> 236B RF sent)
+{"type":"CWSIG","on":1,"rssi":-61}
+[PLUTO RX-DIAG] Sync 93 0B 51 DE detected (inv=0, bitErrs=1)
+[GS RX] *** AX.25 DECODE OK (GROUND-0 -> 9NS2S2-1, 15 B payload) ***
+  HEX : 4D 79 20 6E 61 6D 65 20 69 73 20 70 72 65 6D
+  TEXT: My name is prem
+[DUMMY TX] My name is prem
+>>> [PLUTO TX] DPM: My name is prem (15B payload -> 236B RF sent)
+{"type":"CWSIG","on":1,"rssi":-75}
+{"type":"CWCAR","ms":1620,"rssi":-76}
+[PLUTO RX-DIAG] Sync 93 0B 51 DE detected (inv=0, bitErrs=0)
+[GS RX] *** AX.25 DECODE OK (GROUND-0 -> 9NS2S2-1, 15 B payload) ***
+  HEX : 4D 79 20 6E 61 6D 65 20 69 73 20 70 72 65 6D
+  TEXT: My name is prem

@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+mono_crash.*.json
+.vs/
+**/packages/

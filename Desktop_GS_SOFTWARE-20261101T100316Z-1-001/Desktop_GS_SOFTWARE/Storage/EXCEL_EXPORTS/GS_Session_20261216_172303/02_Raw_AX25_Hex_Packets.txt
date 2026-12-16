@@ -1,0 +1,11 @@
+﻿# Ground Station Received Raw G3RUH & Decoded AX.25 Hex Packets
+# Exported UTC: 2026-12-16 11:48:38 | Total Frames: 1
+
+# Frame #1 | 2026-12-16 11:47:57.850 UTC | PlutoSDR | GROUND-0 -> 9NS2S2-1 | RAW | CRC=OK RSSI=-74dBm
+# Raw Received G3RUH On-Air Hex:
+22 af 28 cb f4 4b 90 68 5d b5 39 0d b8 0c 89 91 4e f6 8a a0 4f 01 82 cd b8 e8 07 a1 2c bf 99 e6
+7e 
+72 9c a6 64 a6 64 62 8e a4 9e aa 9c 88 61 03 f0 53 01 1d d4 f8 00 00 00 00 00 00 00 00 cf 66 
+7e 
+# Decoded Summary/ASCII: S............
+

@@ -1,0 +1,43 @@
+﻿# Ground Station Received Raw G3RUH & Decoded AX.25 Hex Packets
+# Exported UTC: 2026-12-16 10:32:14 | Total Frames: 5
+
+# Frame #1 | 2026-12-16 10:31:52.785 UTC | PlutoSDR | GROUND-0 -> 9NS2S2-1 | ASCII | CRC=OK RSSI=-61dBm
+# Raw Received G3RUH On-Air Hex:
+22 af 28 cb f4 4b 90 68 5d b5 39 0d b8 0c 89 91 83 0e 9f 1f 06 b6 e9
+7e 
+72 9c a6 64 a6 64 62 8e a4 9e aa 9c 88 61 03 f0 70 72 65 6d d9 4a 
+7e 
+# Decoded Summary/ASCII: prem
+
+# Frame #2 | 2026-12-16 10:31:55.754 UTC | PlutoSDR | GROUND-0 -> 9NS2S2-1 | ASCII | CRC=OK RSSI=-61dBm
+# Raw Received G3RUH On-Air Hex:
+22 af 28 cb f4 4b 90 68 5d b5 39 0d b8 0c 89 91 83 0e 9f 1f 06 b6 e9
+7e 
+72 9c a6 64 a6 64 62 8e a4 9e aa 9c 88 61 03 f0 70 72 65 6d d9 4a 
+7e 
+# Decoded Summary/ASCII: prem
+
+# Frame #3 | 2026-12-16 10:31:57.461 UTC | PlutoSDR | GROUND-0 -> 9NS2S2-1 | ASCII | CRC=OK RSSI=-61dBm
+# Raw Received G3RUH On-Air Hex:
+22 af 28 cb f4 4b 90 68 5d b5 39 0d b8 0c 89 91 83 0e 9f 1f 06 b6 e9
+7e 
+72 9c a6 64 a6 64 62 8e a4 9e aa 9c 88 61 03 f0 70 72 65 6d d9 4a 
+7e 
+# Decoded Summary/ASCII: prem
+
+# Frame #4 | 2026-12-16 10:32:11.456 UTC | PlutoSDR | GROUND-0 -> 9NS2S2-1 | ASCII | CRC=OK RSSI=-76dBm
+# Raw Received G3RUH On-Air Hex:
+22 af 28 cb f4 4b 90 68 5d b5 39 0d b8 0c 89 91 66 fe 75 e0 b3 c3 ad 72 26 8b d2 ab ac d8 23 62 ec e0
+7e 
+72 9c a6 64 a6 64 62 8e a4 9e aa 9c 88 61 03 f0 4d 79 20 6e 61 6d 65 20 69 73 20 50 72 65 6d 56 45 
+7e 
+# Decoded Summary/ASCII: My name is Prem
+
+# Frame #5 | 2026-12-16 10:32:13.572 UTC | PlutoSDR | GROUND-0 -> 9NS2S2-1 | ASCII | CRC=OK RSSI=-61dBm
+# Raw Received G3RUH On-Air Hex:
+22 af 28 cb f4 4b 90 68 5d b5 39 0d b8 0c 89 91 66 fe 75 e0 b3 c3 ad 72 26 8b d2 ab ac d8 23 62 ec e0
+7e 
+72 9c a6 64 a6 64 62 8e a4 9e aa 9c 88 61 03 f0 4d 79 20 6e 61 6d 65 20 69 73 20 50 72 65 6d 56 45 
+7e 
+# Decoded Summary/ASCII: My name is Prem
+

@@ -1,0 +1,432 @@
+﻿
+
+Welcome to Pluto
+
+pluto login: 
+
+Welcome to Pluto
+
+pluto login: PA HP
+Password: 
+STATUS
+
+Login incorrect
+pluto login: [PLUTO SDR] Connected directly to GNU Radio (127.0.0.1:8001 TX / :8002 RX / :8003 CW)
+[PLUTO SDR] Ready | GMSK 4800 bps + CW Morse | Uplink 435.313 MHz | Downlink 437.375 MHz
+{"type":"CWSIG","on":0,"rssi":-78}
+{"type":"CWSIG","on":0,"rssi":-78}
+{"type":"CWSIG","on":0,"rssi":-80}
+{"type":"CWSIG","on":0,"rssi":-78}
+{"type":"CWSIG","on":0,"rssi":-78}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-77}
+{"type":"CWSIG","on":0,"rssi":-78}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-77}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-77}
+>>> [PLUTO TX] DPM: MORSE:prem (10B payload -> 236B RF sent)
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-81}
+[MORSE TX] "prem" -> .--. .-. . --
+{"type":"CWSIG","on":0,"rssi":-78}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-77}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-77}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-80}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-78}
+{"type":"CWSIG","on":0,"rssi":-77}
+{"type":"CWSIG","on":0,"rssi":-78}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":1,"rssi":-70}
+{"type":"CWSIG","on":1,"rssi":-84}
+{"type":"CWSIG","on":1,"rssi":-82}
+{"type":"CWSIG","on":1,"rssi":-82}
+{"type":"CWSIG","on":1,"rssi":-83}
+{"type":"CWSIG","on":1,"rssi":-82}
+>>> [PLUTO TX] DPM: MORSE:prem (10B payload -> 236B RF sent)
+{"type":"CWSIG","on":1,"rssi":-84}
+{"type":"CWSIG","on":1,"rssi":-83}
+[MORSE TX] "prem" -> .--. .-. . --
+{"type":"CWSIG","on":1,"rssi":-81}
+{"type":"CWSIG","on":1,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-80}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-80}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-80}
+>>> [PLUTO TX] DPM: MORSE:prem (10B payload -> 236B RF sent)
+{"type":"CWSIG","on":0,"rssi":-84}
+[MORSE TX] "prem" -> .--. .-. . --
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-80}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-80}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-85}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-85}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-85}
+{"type":"CWSIG","on":0,"rssi":-83}
+>>> [PLUTO TX] DPM: MORSE:prem (10B payload -> 236B RF sent)
+{"type":"CWSIG","on":0,"rssi":-85}
+[MORSE TX] "prem" -> .--. .-. . --
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-85}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-85}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-81}
+>>> [PLUTO TX] DPM: hi (2B payload -> 236B RF sent)
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-84}
+[DUMMY TX] hi
+{"type":"CWSIG","on":0,"rssi":-80}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-83}
+>>> [PLUTO TX] DPM: hi (2B payload -> 236B RF sent)
+{"type":"CWSIG","on":0,"rssi":-83}
+[DUMMY TX] hi
+{"type":"CWSIG","on":0,"rssi":-86}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-85}
+{"type":"CWSIG","on":0,"rssi":-87}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-85}
+>>> [PLUTO TX] DPM: MORSE:APN (9B payload -> 236B RF sent)
+{"type":"CWSIG","on":0,"rssi":-80}
+{"type":"CWSIG","on":0,"rssi":-82}
+[MORSE TX] "APN" -> .- .--. -.
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-86}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-82}
+>>> [PLUTO TX] DPM: MORSE:APN (9B payload -> 236B RF sent)
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-83}
+[MORSE TX] "APN" -> .- .--. -.
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":1,"rssi":-70}
+{"type":"CWSIG","on":1,"rssi":-82}
+{"type":"CWSIG","on":1,"rssi":-83}
+{"type":"CWSIG","on":1,"rssi":-84}
+{"type":"CWSIG","on":1,"rssi":-82}
+{"type":"CWSIG","on":1,"rssi":-84}
+>>> [PLUTO TX] DPM: MORSE:APN (9B payload -> 236B RF sent)
+{"type":"CWSIG","on":1,"rssi":-84}
+{"type":"CWSIG","on":1,"rssi":-83}
+[MORSE TX] "APN" -> .- .--. -.
+{"type":"CWSIG","on":1,"rssi":-83}
+{"type":"CWSIG","on":1,"rssi":-86}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-85}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-85}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-80}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-85}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-84}
+[FREQ] Updated Uplink=437.375000 MHz | Downlink=437.375000 MHz
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-85}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-81}
+>>> [PLUTO TX] DPM: MORSE:APN (9B payload -> 236B RF sent)
+{"type":"CWSIG","on":0,"rssi":-85}
+[MORSE TX] "APN" -> .- .--. -.
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-85}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":1,"rssi":-71}
+{"type":"CWSIG","on":1,"rssi":-82}
+{"type":"CWSIG","on":1,"rssi":-84}
+{"type":"CWSIG","on":1,"rssi":-85}
+{"type":"CWSIG","on":1,"rssi":-82}
+{"type":"CWSIG","on":1,"rssi":-83}
+{"type":"CWSIG","on":1,"rssi":-84}
+{"type":"CWSIG","on":1,"rssi":-81}
+{"type":"CWSIG","on":1,"rssi":-80}
+{"type":"CWSIG","on":1,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-86}
+>>> [PLUTO TX] DPM: MORSE:APN (9B payload -> 236B RF sent)
+{"type":"CWSIG","on":0,"rssi":-80}
+[MORSE TX] "APN" -> .- .--. -.
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-82}
+>>> [PLUTO TX] DPM: MORSE:APN (9B payload -> 236B RF sent)
+{"type":"CWSIG","on":0,"rssi":-83}
+[MORSE TX] "APN" -> .- .--. -.
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-83}
+>>> [PLUTO TX] DPM: MORSE:APN (9B payload -> 236B RF sent)
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-85}
+[MORSE TX] "APN" -> .- .--. -.
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-80}
+{"type":"CWSIG","on":0,"rssi":-85}
+{"type":"CWSIG","on":0,"rssi":-85}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-85}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-85}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-85}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-85}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-86}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-83}
+>>> [PLUTO TX] DPM: MORSE:APNjjj (12B payload -> 236B RF sent)
+{"type":"CWSIG","on":0,"rssi":-82}
+[MORSE TX] "APNjjj" -> .- .--. -. .--- .--- .---
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-80}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-85}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-84}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-83}
+{"type":"CWSIG","on":1,"rssi":-69}
+{"type":"CWSIG","on":1,"rssi":-79}
+{"type":"CWSIG","on":1,"rssi":-78}
+{"type":"CWSIG","on":1,"rssi":-79}
+{"type":"CWSIG","on":1,"rssi":-80}
+{"type":"CWSIG","on":1,"rssi":-79}
+>>> [PLUTO TX] DPM: MORSE:APNjjj (12B payload -> 236B RF sent)
+{"type":"CWSIG","on":1,"rssi":-79}
+{"type":"CWSIG","on":1,"rssi":-79}
+[MORSE TX] "APNjjj" -> .- .--. -. .--- .--- .---
+{"type":"CWSIG","on":1,"rssi":-79}
+{"type":"CWSIG","on":1,"rssi":-77}
+{"type":"CWSIG","on":0,"rssi":-78}
+{"type":"CWSIG","on":0,"rssi":-78}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-78}
+{"type":"CWSIG","on":0,"rssi":-80}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-77}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-77}
+{"type":"CWSIG","on":0,"rssi":-80}
+{"type":"CWSIG","on":0,"rssi":-77}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-78}
+{"type":"CWSIG","on":0,"rssi":-76}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-78}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-80}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-79}
+>>> [PLUTO TX] DPM: MORSE:APNjjj (12B payload -> 236B RF sent)
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-79}
+[MORSE TX] "APNjjj" -> .- .--. -. .--- .--- .---
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-78}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-80}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-78}
+{"type":"CWSIG","on":0,"rssi":-80}
+{"type":"CWSIG","on":0,"rssi":-80}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-78}
+>>> [PLUTO TX] DPM: MORSE:APNjjj (12B payload -> 236B RF sent)
+{"type":"CWSIG","on":0,"rssi":-79}
+[MORSE TX] "APNjjj" -> .- .--. -. .--- .--- .---
+{"type":"CWSIG","on":0,"rssi":-80}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-80}
+{"type":"CWSIG","on":0,"rssi":-78}
+{"type":"CWSIG","on":0,"rssi":-78}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-79}
+{"type":"CWSIG","on":0,"rssi":-78}
+{"type":"CWSIG","on":0,"rssi":-80}
+{"type":"CWSIG","on":1,"rssi":-65}
+{"type":"CWCHAR","ch":"E","morse":".","rssi":-62}
+{"type":"CWSIG","on":1,"rssi":-83}
+{"type":"CWCHAR","ch":" ","morse":"","rssi":-81}
+{"type":"CWSIG","on":1,"rssi":-86}
+{"type":"CWSIG","on":1,"rssi":-82}
+{"type":"CWSIG","on":1,"rssi":-83}
+{"type":"CWSIG","on":1,"rssi":-82}
+{"type":"CWSIG","on":1,"rssi":-82}
+[FREQ] Updated Uplink=437.375000 MHz | Downlink=437.375000 MHz
+{"type":"CWSIG","on":1,"rssi":-83}
+{"type":"CWSIG","on":1,"rssi":-83}
+{"type":"CWSIG","on":1,"rssi":-83}
+{"type":"CWRX","text":"E","callsign":0}
+{"type":"CWSIG","on":0,"rssi":-82}
+{"type":"CWSIG","on":0,"rssi":-81}
+{"type":"CWSIG","on":0,"rssi":-84}
