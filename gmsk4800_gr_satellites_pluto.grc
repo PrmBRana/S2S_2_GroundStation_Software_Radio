@@ -38,8 +38,8 @@ blocks:
 - name: baseband_rate
   id: variable
   parameters:
-    comment: Baseband DSP rate (48 kS/s)
-    value: baud_rate * sps
+    comment: Fixed Baseband DSP rate (48 kS/s)
+    value: '48000'
   states:
     bus_sink: false
     bus_source: false
@@ -50,10 +50,28 @@ blocks:
     rotation: 0
     state: enabled
 - name: baud_rate
-  id: variable
+  id: variable_qtgui_chooser
   parameters:
-    comment: ''
+    comment: Select 4800 bps (default satellite) or 1200 bps (IC-9100 USB cable test)
+    gui_hint: ''
+    label: GMSK Baud Rate (bps)
+    label0: 4800 bps (Satellite)
+    label1: 1200 bps (IC-9100 USB Compatible)
+    label2: ''
+    label3: ''
+    label4: ''
+    labels: '[]'
+    num_opts: '2'
+    option0: '4800'
+    option1: '1200'
+    option2: '2'
+    option3: '3'
+    option4: '4'
+    options: '[4800, 1200]'
+    orient: Qt.QHBoxLayout
+    type: int
     value: '4800'
+    widget: radio_buttons
   states:
     bus_sink: false
     bus_source: false
@@ -265,8 +283,8 @@ blocks:
 - name: sps
   id: variable
   parameters:
-    comment: Samples per symbol
-    value: '10'
+    comment: Samples per symbol (10 for 4800 bps, 40 for 1200 bps)
+    value: int(baseband_rate // baud_rate)
   states:
     bus_sink: false
     bus_source: false
@@ -530,8 +548,8 @@ blocks:
   parameters:
     affinity: ''
     alias: ''
-    comment: FM demod (fdev=1200 Hz @ 48 kS/s)
-    gain: baseband_rate/(2*3.14159265*1200)
+    comment: FM demod (fdev = baud_rate/4 @ 48 kS/s)
+    gain: baseband_rate/(2*3.14159265*(baud_rate/4.0))
     maxoutbuf: '0'
     minoutbuf: '0'
   states:
@@ -735,18 +753,24 @@ blocks:
               return iq
 
           def _modulate_gmsk(self, raw):
-              """Generate GMSK 4800 bps complex64 baseband samples matching digital.gfsk_mod."""
+              """Generate GMSK (4800 or 1200 bps) complex64 baseband samples matching digital.gfsk_mod."""
+              sps = max(2, int(self.sps))
+              g_taps = np.array(firdes.gaussian(1.0, sps, 0.5, 4 * sps), dtype=np.float64)
+              sq_taps = np.ones(sps, dtype=np.float64)
+              gmsk_taps = np.convolve(g_taps, sq_taps)
+              gmsk_taps /= np.sum(gmsk_taps)
+              sensitivity = np.pi / (2.0 * float(sps))
               arr = np.frombuffer(raw, dtype=np.uint8)
               bits = np.unpackbits(arr)
               nrz = (bits.astype(np.float64) * 2.0) - 1.0
-              upsampled = np.zeros(len(nrz) * self.sps, dtype=np.float64)
-              upsampled[::self.sps] = nrz * self.sps
-              filtered = np.convolve(upsampled, self._gmsk_taps, mode='full')
-              phase = np.cumsum(filtered * self.sensitivity)
+              upsampled = np.zeros(len(nrz) * sps, dtype=np.float64)
+              upsampled[::sps] = nrz * sps
+              filtered = np.convolve(upsampled, gmsk_taps, mode='full')
+              phase = np.cumsum(filtered * sensitivity)
               iq = np.exp(1j * phase).astype(np.complex64)
               # 50 ms zero tail (>32768 samples @ 960 kS/s) so iio_pluto_sink flushes every GMSK packet completely
               tail = np.zeros(int(round(0.050 * self.samp_rate)), dtype=np.complex64)
-              print(f'[GMSK TX] {len(raw)} bytes -> {len(iq)} samples', flush=True)
+              print(f'[GMSK TX] {len(raw)} bytes @ {self.samp_rate // sps} bps -> {len(iq)} samples', flush=True)
               return np.concatenate([iq, tail])
 
           def _publish_iq(self, iq):
@@ -919,8 +943,8 @@ blocks:
     affinity: ''
     alias: ''
     beta: '6.76'
-    comment: Baseband matched LPF for 4800 bps GMSK
-    cutoff_freq: '3600'
+    comment: Baseband matched LPF (900 Hz for 1200 bps, 3600 Hz for 4800 bps)
+    cutoff_freq: 900 if baud_rate <= 1200 else 3600
     decim: '1'
     gain: '1'
     interp: '1'
@@ -928,7 +952,7 @@ blocks:
     minoutbuf: '0'
     samp_rate: baseband_rate
     type: fir_filter_fff
-    width: '1200'
+    width: 300 if baud_rate <= 1200 else 1200
     win: window.WIN_HAMMING
   states:
     bus_sink: false

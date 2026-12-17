@@ -231,7 +231,11 @@ if [ "${GS_AUTO_GRC:-1}" = "1" ] && [ -f "$GNU_DIR/detect_radio.py" ] && command
                     ;;
                 transceiver)
                     if [ -f "$GNU_DIR/gmsk4800_cw_transceiver_audio.py" ]; then
-                        GRC_CMD=(python3 "$GNU_DIR/gmsk4800_cw_transceiver_audio.py")
+                        AUDIO_DEV_ARG=()
+                        if arecord -l 2>/dev/null | grep -qi "CARD=CODEC\|CODEC \[USB Audio CODEC\]"; then
+                            AUDIO_DEV_ARG=(--audio-device "plughw:CARD=CODEC,DEV=0")
+                        fi
+                        GRC_CMD=(python3 "$GNU_DIR/gmsk4800_cw_transceiver_audio.py" "${AUDIO_DEV_ARG[@]}")
                     fi
                     ;;
                 *)

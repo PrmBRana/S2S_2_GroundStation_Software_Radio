@@ -12,6 +12,7 @@
 from PyQt5 import Qt
 from gnuradio import qtgui
 from PyQt5 import QtCore
+from PyQt5.QtCore import QObject, pyqtSlot
 from gnuradio import analog
 import math
 from gnuradio import blocks
@@ -78,13 +79,13 @@ class gmsk4800_gr_satellites_pluto(gr.top_block, Qt.QWidget):
         ##################################################
         # Variables
         ##################################################
-        self.sps = sps = 10
-        self.baud_rate = baud_rate = 4800
         self.resamp_factor = resamp_factor = 20
-        self.baseband_rate = baseband_rate = baud_rate * sps
+        self.baud_rate = baud_rate = 4800
+        self.baseband_rate = baseband_rate = 48000
         self.tx_scale = tx_scale = 0.9
         self.tx_freq = tx_freq = 435.313e6
         self.tx_atten = tx_atten = 20
+        self.sps = sps = int(baseband_rate // baud_rate)
         self.samp_rate = samp_rate = baseband_rate * resamp_factor
         self.rx_gain = rx_gain = 30
         self.rx_freq = rx_freq = 437.375e6
@@ -113,6 +114,31 @@ class gmsk4800_gr_satellites_pluto(gr.top_block, Qt.QWidget):
         self._loopback_mode_callback(self.loopback_mode)
         _loopback_mode_check_box.stateChanged.connect(lambda i: self.set_loopback_mode(self._loopback_mode_choices[bool(i)]))
         self.top_layout.addWidget(_loopback_mode_check_box)
+        # Create the options list
+        self._baud_rate_options = [4800, 1200]
+        # Create the labels list
+        self._baud_rate_labels = ['4800 bps (Satellite)', '1200 bps (IC-9100 USB Compatible)']
+        # Create the combo box
+        # Create the radio buttons
+        self._baud_rate_group_box = Qt.QGroupBox("GMSK Baud Rate (bps)" + ": ")
+        self._baud_rate_box = Qt.QHBoxLayout()
+        class variable_chooser_button_group(Qt.QButtonGroup):
+            def __init__(self, parent=None):
+                Qt.QButtonGroup.__init__(self, parent)
+            @pyqtSlot(int)
+            def updateButtonChecked(self, button_id):
+                self.button(button_id).setChecked(True)
+        self._baud_rate_button_group = variable_chooser_button_group()
+        self._baud_rate_group_box.setLayout(self._baud_rate_box)
+        for i, _label in enumerate(self._baud_rate_labels):
+            radio_button = Qt.QRadioButton(_label)
+            self._baud_rate_box.addWidget(radio_button)
+            self._baud_rate_button_group.addButton(radio_button, i)
+        self._baud_rate_callback = lambda i: Qt.QMetaObject.invokeMethod(self._baud_rate_button_group, "updateButtonChecked", Qt.Q_ARG("int", self._baud_rate_options.index(i)))
+        self._baud_rate_callback(self.baud_rate)
+        self._baud_rate_button_group.buttonClicked[int].connect(
+            lambda i: self.set_baud_rate(self._baud_rate_options[i]))
+        self.top_layout.addWidget(self._baud_rate_group_box)
         self.xmlrpc_server_0 = SimpleXMLRPCServer(('127.0.0.1', 8080), allow_none=True)
         self.xmlrpc_server_0.register_instance(self)
         self.xmlrpc_server_0_thread = threading.Thread(target=self.xmlrpc_server_0.serve_forever)
@@ -178,8 +204,8 @@ class gmsk4800_gr_satellites_pluto(gr.top_block, Qt.QWidget):
             firdes.low_pass(
                 1,
                 baseband_rate,
-                3600,
-                1200,
+                900 if baud_rate <= 1200 else 3600,
+                300 if baud_rate <= 1200 else 1200,
                 window.WIN_HAMMING,
                 6.76))
         self.low_pass_filter_0 = filter.freq_xlating_fir_filter_ccc(resamp_factor, firdes.low_pass(1, samp_rate, 10000, 4000), doppler_rx_hz, samp_rate)
@@ -213,7 +239,7 @@ class gmsk4800_gr_satellites_pluto(gr.top_block, Qt.QWidget):
             digital.IR_MMSE_8TAP,
             128,
             [])
-        self.digital_gfsk_demod_0 = analog.quadrature_demod_cf((baseband_rate/(2*3.14159265*1200)))
+        self.digital_gfsk_demod_0 = analog.quadrature_demod_cf((baseband_rate/(2*3.14159265*(baud_rate/4.0))))
         self.digital_binary_slicer_fb_0 = digital.binary_slicer_fb()
         self.dc_blocker_xx_0 = filter.dc_blocker_ff(256, True)
         self.blocks_stream_to_tagged_stream_cw = blocks.stream_to_tagged_stream(gr.sizeof_char, 1, 10, "packet_len")
@@ -290,22 +316,6 @@ class gmsk4800_gr_satellites_pluto(gr.top_block, Qt.QWidget):
     def set_pluto_uri(self, pluto_uri):
         self.pluto_uri = pluto_uri
 
-    def get_sps(self):
-        return self.sps
-
-    def set_sps(self, sps):
-        self.sps = sps
-        self.set_baseband_rate(self.baud_rate * self.sps)
-        self.epy_block_cw_gmsk_tx.sps = self.sps
-        self.digital_symbol_sync_xx_0.set_sps(self.sps)
-
-    def get_baud_rate(self):
-        return self.baud_rate
-
-    def set_baud_rate(self, baud_rate):
-        self.baud_rate = baud_rate
-        self.set_baseband_rate(self.baud_rate * self.sps)
-
     def get_resamp_factor(self):
         return self.resamp_factor
 
@@ -314,15 +324,26 @@ class gmsk4800_gr_satellites_pluto(gr.top_block, Qt.QWidget):
         self.set_samp_rate(self.baseband_rate * self.resamp_factor)
         self.rational_resampler_xxx_0.set_taps(firdes.low_pass(self.resamp_factor, self.samp_rate, 12000, 8000))
 
+    def get_baud_rate(self):
+        return self.baud_rate
+
+    def set_baud_rate(self, baud_rate):
+        self.baud_rate = baud_rate
+        self._baud_rate_callback(self.baud_rate)
+        self.set_sps(int(self.baseband_rate // self.baud_rate))
+        self.digital_gfsk_demod_0.set_gain((self.baseband_rate/(2*3.14159265*(self.baud_rate/4.0))))
+        self.low_pass_filter_bb.set_taps(firdes.low_pass(1, self.baseband_rate, 900 if self.baud_rate <= 1200 else 3600, 300 if self.baud_rate <= 1200 else 1200, window.WIN_HAMMING, 6.76))
+
     def get_baseband_rate(self):
         return self.baseband_rate
 
     def set_baseband_rate(self, baseband_rate):
         self.baseband_rate = baseband_rate
         self.set_samp_rate(self.baseband_rate * self.resamp_factor)
-        self.digital_gfsk_demod_0.set_gain((self.baseband_rate/(2*3.14159265*1200)))
+        self.set_sps(int(self.baseband_rate // self.baud_rate))
+        self.digital_gfsk_demod_0.set_gain((self.baseband_rate/(2*3.14159265*(self.baud_rate/4.0))))
         self.epy_block_cw_gmsk_tx.samp_rate = self.baseband_rate
-        self.low_pass_filter_bb.set_taps(firdes.low_pass(1, self.baseband_rate, 3600, 1200, window.WIN_HAMMING, 6.76))
+        self.low_pass_filter_bb.set_taps(firdes.low_pass(1, self.baseband_rate, 900 if self.baud_rate <= 1200 else 3600, 300 if self.baud_rate <= 1200 else 1200, window.WIN_HAMMING, 6.76))
         self.qtgui_freq_sink_x_0.set_frequency_range((self.rx_freq + self.doppler_rx_hz), self.baseband_rate)
 
     def get_tx_scale(self):
@@ -345,6 +366,14 @@ class gmsk4800_gr_satellites_pluto(gr.top_block, Qt.QWidget):
     def set_tx_atten(self, tx_atten):
         self.tx_atten = tx_atten
         self.iio_pluto_sink_0.set_attenuation(0,self.tx_atten)
+
+    def get_sps(self):
+        return self.sps
+
+    def set_sps(self, sps):
+        self.sps = sps
+        self.epy_block_cw_gmsk_tx.sps = self.sps
+        self.digital_symbol_sync_xx_0.set_sps(self.sps)
 
     def get_samp_rate(self):
         return self.samp_rate

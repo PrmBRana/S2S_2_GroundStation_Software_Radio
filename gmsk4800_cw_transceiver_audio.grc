@@ -56,10 +56,28 @@ blocks:
     rotation: 0
     state: enabled
 - name: baud_rate
-  id: variable
+  id: variable_qtgui_chooser
   parameters:
-    comment: ''
-    value: '4800'
+    comment: Choose 1200 bps (works over IC-9100 USB cable in USB-D!) or 4800 bps (DATA2)
+    gui_hint: ''
+    label: GMSK Baud Rate (bps)
+    label0: 1200 bps (IC-9100 USB-D OK)
+    label1: 4800 bps (DATA2)
+    label2: ''
+    label3: ''
+    label4: ''
+    labels: '[]'
+    num_opts: '2'
+    option0: '1200'
+    option1: '4800'
+    option2: '2'
+    option3: '3'
+    option4: '4'
+    options: '[1200, 4800]'
+    orient: Qt.QHBoxLayout
+    type: int
+    value: '1200'
+    widget: radio_buttons
   states:
     bus_sink: false
     bus_source: false
@@ -135,6 +153,30 @@ blocks:
     - 244.0
     rotation: 0
     state: enabled
+- name: gmsk_if_hz
+  id: variable_qtgui_range
+  parameters:
+    comment: Audio IF center frequency for IC-9100 USB-mode GMSK 4800 RX (tune IC-9100
+      in USB mode 1.8 kHz below TX freq, e.g. 437.3732 MHz for 437.3750 MHz)
+    gui_hint: ''
+    label: GMSK USB-Audio Center (Hz)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '800'
+    step: '50'
+    stop: '2600'
+    value: '1800'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 144
+    - 348.0
+    rotation: 0
+    state: enabled
 - name: rx_gain
   id: variable_qtgui_range
   parameters:
@@ -161,8 +203,8 @@ blocks:
 - name: samp_rate
   id: variable
   parameters:
-    comment: Audio sample rate (48 kHz = 4800 bps * 10 sps)
-    value: baud_rate * sps
+    comment: Fixed 48 kHz audio sample rate
+    value: '48000'
   states:
     bus_sink: false
     bus_source: false
@@ -175,8 +217,8 @@ blocks:
 - name: sps
   id: variable
   parameters:
-    comment: Samples per symbol
-    value: '10'
+    comment: Samples per symbol (40 for 1200 bps, 10 for 4800 bps)
+    value: int(samp_rate // baud_rate)
   states:
     bus_sink: false
     bus_source: false
@@ -479,6 +521,47 @@ blocks:
     - 532.0
     rotation: 0
     state: enabled
+- name: digital_gfsk_demod_0
+  id: analog_quadrature_demod_cf
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: FM/GMSK demod (fdev = baud_rate/4 @ 48 kS/s) from USB-Audio IF
+    gain: samp_rate/(2*3.14159265*(baud_rate/4.0))
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 664
+    - 284.0
+    rotation: 0
+    state: enabled
+- name: freq_xlating_gmsk_if
+  id: freq_xlating_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    center_freq: gmsk_if_hz
+    comment: Shift IC-9100 USB-Audio GMSK signal (centered at 1800 Hz) to complex
+      baseband
+    decim: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    taps: firdes.low_pass(1, samp_rate, 1000 if baud_rate <= 1200 else 2400, 300)
+    type: fcc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 472
+    - 260.0
+    rotation: 0
+    state: enabled
 - name: dc_blocker_xx_0
   id: dc_blocker_xx
   parameters:
@@ -722,15 +805,28 @@ blocks:
               return audio
 
           def _modulate_gmsk_baseband_audio(self, raw):
+              sps = max(2, int(self.sps))
+              g_taps = np.array(firdes.gaussian(1.0, sps, 0.5, 4 * sps), dtype=np.float64)
+              sq_taps = np.ones(sps, dtype=np.float64)
+              gmsk_taps = np.convolve(g_taps, sq_taps)
+              gmsk_taps /= np.sum(gmsk_taps)
               arr = np.frombuffer(raw, dtype=np.uint8)
               bits = np.unpackbits(arr)
               nrz = (bits.astype(np.float64) * 2.0) - 1.0
-              upsampled = np.zeros(len(nrz) * self.sps, dtype=np.float64)
-              upsampled[::self.sps] = nrz * self.sps
-              filtered = np.convolve(upsampled, self._gmsk_taps, mode='full').astype(np.float32)
-              tail = np.zeros(int(round(0.005 * self.samp_rate)), dtype=np.float32)
-              print(f'[GMSK AUDIO TX] {len(raw)} bytes -> {len(filtered)} samples', flush=True)
-              return np.concatenate([filtered, tail])
+              upsampled = np.zeros(len(nrz) * sps, dtype=np.float64)
+              upsampled[::sps] = nrz * sps
+              filtered = np.convolve(upsampled, gmsk_taps, mode='full')
+              if sps >= 20:
+                  # 1200 bps USB-D audio IF carrier @ 1800 Hz (works directly over IC-9100 USB cable!)
+                  phase = np.cumsum(filtered * (np.pi / (2.0 * float(sps))))
+                  n = np.arange(len(phase), dtype=np.float64)
+                  out_sig = np.cos(2.0 * np.pi * 1800.0 * n / float(self.samp_rate) + phase).astype(np.float32)
+              else:
+                  # 4800 bps baseband NRZ for FM-D / DATA2
+                  out_sig = filtered.astype(np.float32)
+              tail = np.zeros(int(round(0.010 * self.samp_rate)), dtype=np.float32)
+              print(f'[GMSK AUDIO TX] {len(raw)} bytes @ {self.samp_rate // sps} bps -> {len(out_sig)} samples', flush=True)
+              return np.concatenate([out_sig, tail])
 
           def _publish_audio(self, audio):
               chunk_size = 1024  # Safe for pdu_to_tagged_stream default ring buffer
@@ -790,8 +886,8 @@ blocks:
     affinity: ''
     alias: ''
     beta: '6.76'
-    comment: Baseband matched LPF for 4800 bps GMSK
-    cutoff_freq: '3600'
+    comment: Baseband matched LPF (900 Hz for 1200 bps, 3600 Hz for 4800 bps)
+    cutoff_freq: 900 if baud_rate <= 1200 else 3600
     decim: '1'
     gain: '1'
     interp: '1'
@@ -799,7 +895,7 @@ blocks:
     minoutbuf: '0'
     samp_rate: samp_rate
     type: fir_filter_fff
-    width: '1200'
+    width: 300 if baud_rate <= 1200 else 1200
     win: window.WIN_HAMMING
   states:
     bus_sink: false
@@ -1084,6 +1180,14 @@ connections:
   - band_pass_filter_cw
   - '0'
 - - blocks_multiply_const_rx
+  - '0'
+  - freq_xlating_gmsk_if
+  - '0'
+- - freq_xlating_gmsk_if
+  - '0'
+  - digital_gfsk_demod_0
+  - '0'
+- - digital_gfsk_demod_0
   - '0'
   - dc_blocker_xx_0
   - '0'

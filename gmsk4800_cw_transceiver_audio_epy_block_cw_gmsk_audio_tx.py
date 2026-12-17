@@ -171,15 +171,28 @@ class blk(gr.basic_block):
         return audio
 
     def _modulate_gmsk_baseband_audio(self, raw):
+        sps = max(2, int(self.sps))
+        g_taps = np.array(firdes.gaussian(1.0, sps, 0.5, 4 * sps), dtype=np.float64)
+        sq_taps = np.ones(sps, dtype=np.float64)
+        gmsk_taps = np.convolve(g_taps, sq_taps)
+        gmsk_taps /= np.sum(gmsk_taps)
         arr = np.frombuffer(raw, dtype=np.uint8)
         bits = np.unpackbits(arr)
         nrz = (bits.astype(np.float64) * 2.0) - 1.0
-        upsampled = np.zeros(len(nrz) * self.sps, dtype=np.float64)
-        upsampled[::self.sps] = nrz * self.sps
-        filtered = np.convolve(upsampled, self._gmsk_taps, mode='full').astype(np.float32)
-        tail = np.zeros(int(round(0.005 * self.samp_rate)), dtype=np.float32)
-        print(f'[GMSK AUDIO TX] {len(raw)} bytes -> {len(filtered)} samples', flush=True)
-        return np.concatenate([filtered, tail])
+        upsampled = np.zeros(len(nrz) * sps, dtype=np.float64)
+        upsampled[::sps] = nrz * sps
+        filtered = np.convolve(upsampled, gmsk_taps, mode='full')
+        if sps >= 20:
+            # 1200 bps USB-D audio IF carrier @ 1800 Hz (works directly over IC-9100 USB cable!)
+            phase = np.cumsum(filtered * (np.pi / (2.0 * float(sps))))
+            n = np.arange(len(phase), dtype=np.float64)
+            out_sig = np.cos(2.0 * np.pi * 1800.0 * n / float(self.samp_rate) + phase).astype(np.float32)
+        else:
+            # 4800 bps baseband NRZ for FM-D / DATA2
+            out_sig = filtered.astype(np.float32)
+        tail = np.zeros(int(round(0.010 * self.samp_rate)), dtype=np.float32)
+        print(f'[GMSK AUDIO TX] {len(raw)} bytes @ {self.samp_rate // sps} bps -> {len(out_sig)} samples', flush=True)
+        return np.concatenate([out_sig, tail])
 
     def _publish_audio(self, audio):
         chunk_size = 1024  # Safe for pdu_to_tagged_stream default ring buffer

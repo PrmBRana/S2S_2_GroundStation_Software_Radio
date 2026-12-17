@@ -12,6 +12,9 @@
 from PyQt5 import Qt
 from gnuradio import qtgui
 from PyQt5 import QtCore
+from PyQt5.QtCore import QObject, pyqtSlot
+from gnuradio import analog
+import math
 from gnuradio import audio
 from gnuradio import blocks
 from gnuradio import digital
@@ -76,11 +79,12 @@ class gmsk4800_cw_transceiver_audio(gr.top_block, Qt.QWidget):
         ##################################################
         # Variables
         ##################################################
-        self.sps = sps = 10
-        self.baud_rate = baud_rate = 4800
+        self.samp_rate = samp_rate = 48000
+        self.baud_rate = baud_rate = 1200
         self.tx_scale = tx_scale = 0.4
-        self.samp_rate = samp_rate = baud_rate * sps
+        self.sps = sps = int(samp_rate // baud_rate)
         self.rx_gain = rx_gain = 1.0
+        self.gmsk_if_hz = gmsk_if_hz = 1800
         self.doppler_tx_hz = doppler_tx_hz = 0.0
         self.doppler_rx_hz = doppler_rx_hz = 0.0
 
@@ -94,6 +98,34 @@ class gmsk4800_cw_transceiver_audio(gr.top_block, Qt.QWidget):
         self._rx_gain_range = qtgui.Range(0.1, 10.0, 0.1, 1.0, 200)
         self._rx_gain_win = qtgui.RangeWidget(self._rx_gain_range, self.set_rx_gain, "RX Audio Gain", "counter_slider", float, QtCore.Qt.Horizontal)
         self.top_layout.addWidget(self._rx_gain_win)
+        self._gmsk_if_hz_range = qtgui.Range(800, 2600, 50, 1800, 200)
+        self._gmsk_if_hz_win = qtgui.RangeWidget(self._gmsk_if_hz_range, self.set_gmsk_if_hz, "GMSK USB-Audio Center (Hz)", "counter_slider", float, QtCore.Qt.Horizontal)
+        self.top_layout.addWidget(self._gmsk_if_hz_win)
+        # Create the options list
+        self._baud_rate_options = [1200, 4800]
+        # Create the labels list
+        self._baud_rate_labels = ['1200 bps (IC-9100 USB-D OK)', '4800 bps (DATA2)']
+        # Create the combo box
+        # Create the radio buttons
+        self._baud_rate_group_box = Qt.QGroupBox("GMSK Baud Rate (bps)" + ": ")
+        self._baud_rate_box = Qt.QHBoxLayout()
+        class variable_chooser_button_group(Qt.QButtonGroup):
+            def __init__(self, parent=None):
+                Qt.QButtonGroup.__init__(self, parent)
+            @pyqtSlot(int)
+            def updateButtonChecked(self, button_id):
+                self.button(button_id).setChecked(True)
+        self._baud_rate_button_group = variable_chooser_button_group()
+        self._baud_rate_group_box.setLayout(self._baud_rate_box)
+        for i, _label in enumerate(self._baud_rate_labels):
+            radio_button = Qt.QRadioButton(_label)
+            self._baud_rate_box.addWidget(radio_button)
+            self._baud_rate_button_group.addButton(radio_button, i)
+        self._baud_rate_callback = lambda i: Qt.QMetaObject.invokeMethod(self._baud_rate_button_group, "updateButtonChecked", Qt.Q_ARG("int", self._baud_rate_options.index(i)))
+        self._baud_rate_callback(self.baud_rate)
+        self._baud_rate_button_group.buttonClicked[int].connect(
+            lambda i: self.set_baud_rate(self._baud_rate_options[i]))
+        self.top_layout.addWidget(self._baud_rate_group_box)
         self.xmlrpc_server_0 = SimpleXMLRPCServer(('127.0.0.1', 8080), allow_none=True)
         self.xmlrpc_server_0.register_instance(self)
         self.xmlrpc_server_0_thread = threading.Thread(target=self.xmlrpc_server_0.serve_forever)
@@ -154,10 +186,11 @@ class gmsk4800_cw_transceiver_audio(gr.top_block, Qt.QWidget):
             firdes.low_pass(
                 1,
                 samp_rate,
-                3600,
-                1200,
+                900 if baud_rate <= 1200 else 3600,
+                300 if baud_rate <= 1200 else 1200,
                 window.WIN_HAMMING,
                 6.76))
+        self.freq_xlating_gmsk_if = filter.freq_xlating_fir_filter_fcc(1, firdes.low_pass(1, samp_rate, 1000 if baud_rate <= 1200 else 2400, 300), gmsk_if_hz, samp_rate)
         self.epy_block_cw_gmsk_audio_tx = epy_block_cw_gmsk_audio_tx.blk(samp_rate=samp_rate, sps=sps, cw_wpm=cw_wpm, cw_tone_hz=cw_rx_tone_hz)
         self.digital_symbol_sync_xx_0 = digital.symbol_sync_ff(
             digital.TED_ZERO_CROSSING,
@@ -171,6 +204,7 @@ class gmsk4800_cw_transceiver_audio(gr.top_block, Qt.QWidget):
             digital.IR_MMSE_8TAP,
             128,
             [])
+        self.digital_gfsk_demod_0 = analog.quadrature_demod_cf((samp_rate/(2*3.14159265*(baud_rate/4.0))))
         self.digital_binary_slicer_fb_0 = digital.binary_slicer_fb()
         self.dc_blocker_xx_0 = filter.dc_blocker_ff(256, True)
         self.blocks_stream_to_tagged_stream_cw = blocks.stream_to_tagged_stream(gr.sizeof_char, 1, 10, "packet_len")
@@ -212,7 +246,7 @@ class gmsk4800_cw_transceiver_audio(gr.top_block, Qt.QWidget):
         self.connect((self.blocks_keep_one_in_n_0, 0), (self.blocks_nlog10_ff_0, 0))
         self.connect((self.blocks_moving_average_xx_0, 0), (self.blocks_keep_one_in_n_0, 0))
         self.connect((self.blocks_multiply_const_rx, 0), (self.band_pass_filter_cw, 0))
-        self.connect((self.blocks_multiply_const_rx, 0), (self.dc_blocker_xx_0, 0))
+        self.connect((self.blocks_multiply_const_rx, 0), (self.freq_xlating_gmsk_if, 0))
         self.connect((self.blocks_multiply_const_rx, 0), (self.qtgui_freq_sink_x_0, 0))
         self.connect((self.blocks_multiply_const_tx, 0), (self.audio_sink_0, 0))
         self.connect((self.blocks_multiply_xx_cw_pwr, 0), (self.blocks_moving_average_xx_0, 0))
@@ -222,7 +256,9 @@ class gmsk4800_cw_transceiver_audio(gr.top_block, Qt.QWidget):
         self.connect((self.blocks_stream_to_tagged_stream_cw, 0), (self.pdu_tagged_stream_to_pdu_cw, 0))
         self.connect((self.dc_blocker_xx_0, 0), (self.low_pass_filter_bb, 0))
         self.connect((self.digital_binary_slicer_fb_0, 0), (self.blocks_pack_k_bits_bb_0, 0))
+        self.connect((self.digital_gfsk_demod_0, 0), (self.dc_blocker_xx_0, 0))
         self.connect((self.digital_symbol_sync_xx_0, 0), (self.digital_binary_slicer_fb_0, 0))
+        self.connect((self.freq_xlating_gmsk_if, 0), (self.digital_gfsk_demod_0, 0))
         self.connect((self.low_pass_filter_bb, 0), (self.digital_symbol_sync_xx_0, 0))
         self.connect((self.pdu_pdu_to_tagged_stream_0, 0), (self.blocks_multiply_const_tx, 0))
 
@@ -256,21 +292,29 @@ class gmsk4800_cw_transceiver_audio(gr.top_block, Qt.QWidget):
         self.cw_wpm = cw_wpm
         self.epy_block_cw_gmsk_audio_tx.cw_wpm = self.cw_wpm
 
-    def get_sps(self):
-        return self.sps
+    def get_samp_rate(self):
+        return self.samp_rate
 
-    def set_sps(self, sps):
-        self.sps = sps
-        self.set_samp_rate(self.baud_rate * self.sps)
-        self.digital_symbol_sync_xx_0.set_sps(self.sps)
-        self.epy_block_cw_gmsk_audio_tx.sps = self.sps
+    def set_samp_rate(self, samp_rate):
+        self.samp_rate = samp_rate
+        self.set_sps(int(self.samp_rate // self.baud_rate))
+        self.band_pass_filter_cw.set_taps(firdes.band_pass(1, self.samp_rate, (max(150.0, self.cw_rx_tone_hz - 250.0)), (self.cw_rx_tone_hz + 250.0), 150, window.WIN_HAMMING, 6.76))
+        self.digital_gfsk_demod_0.set_gain((self.samp_rate/(2*3.14159265*(self.baud_rate/4.0))))
+        self.freq_xlating_gmsk_if.set_taps(firdes.low_pass(1, self.samp_rate, 1000 if self.baud_rate <= 1200 else 2400, 300))
+        self.epy_block_cw_gmsk_audio_tx.samp_rate = self.samp_rate
+        self.low_pass_filter_bb.set_taps(firdes.low_pass(1, self.samp_rate, 900 if self.baud_rate <= 1200 else 3600, 300 if self.baud_rate <= 1200 else 1200, window.WIN_HAMMING, 6.76))
+        self.qtgui_freq_sink_x_0.set_frequency_range(0, self.samp_rate)
 
     def get_baud_rate(self):
         return self.baud_rate
 
     def set_baud_rate(self, baud_rate):
         self.baud_rate = baud_rate
-        self.set_samp_rate(self.baud_rate * self.sps)
+        self._baud_rate_callback(self.baud_rate)
+        self.set_sps(int(self.samp_rate // self.baud_rate))
+        self.digital_gfsk_demod_0.set_gain((self.samp_rate/(2*3.14159265*(self.baud_rate/4.0))))
+        self.freq_xlating_gmsk_if.set_taps(firdes.low_pass(1, self.samp_rate, 1000 if self.baud_rate <= 1200 else 2400, 300))
+        self.low_pass_filter_bb.set_taps(firdes.low_pass(1, self.samp_rate, 900 if self.baud_rate <= 1200 else 3600, 300 if self.baud_rate <= 1200 else 1200, window.WIN_HAMMING, 6.76))
 
     def get_tx_scale(self):
         return self.tx_scale
@@ -279,15 +323,13 @@ class gmsk4800_cw_transceiver_audio(gr.top_block, Qt.QWidget):
         self.tx_scale = tx_scale
         self.blocks_multiply_const_tx.set_k(self.tx_scale)
 
-    def get_samp_rate(self):
-        return self.samp_rate
+    def get_sps(self):
+        return self.sps
 
-    def set_samp_rate(self, samp_rate):
-        self.samp_rate = samp_rate
-        self.band_pass_filter_cw.set_taps(firdes.band_pass(1, self.samp_rate, (max(150.0, self.cw_rx_tone_hz - 250.0)), (self.cw_rx_tone_hz + 250.0), 150, window.WIN_HAMMING, 6.76))
-        self.epy_block_cw_gmsk_audio_tx.samp_rate = self.samp_rate
-        self.low_pass_filter_bb.set_taps(firdes.low_pass(1, self.samp_rate, 3600, 1200, window.WIN_HAMMING, 6.76))
-        self.qtgui_freq_sink_x_0.set_frequency_range(0, self.samp_rate)
+    def set_sps(self, sps):
+        self.sps = sps
+        self.digital_symbol_sync_xx_0.set_sps(self.sps)
+        self.epy_block_cw_gmsk_audio_tx.sps = self.sps
 
     def get_rx_gain(self):
         return self.rx_gain
@@ -295,6 +337,13 @@ class gmsk4800_cw_transceiver_audio(gr.top_block, Qt.QWidget):
     def set_rx_gain(self, rx_gain):
         self.rx_gain = rx_gain
         self.blocks_multiply_const_rx.set_k(self.rx_gain)
+
+    def get_gmsk_if_hz(self):
+        return self.gmsk_if_hz
+
+    def set_gmsk_if_hz(self, gmsk_if_hz):
+        self.gmsk_if_hz = gmsk_if_hz
+        self.freq_xlating_gmsk_if.set_center_freq(self.gmsk_if_hz)
 
     def get_doppler_tx_hz(self):
         return self.doppler_tx_hz

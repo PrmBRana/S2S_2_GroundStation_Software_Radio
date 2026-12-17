@@ -83,6 +83,50 @@ namespace OpenBirdsOperation
             });
         }
 
+        /// <summary>
+        /// Push RF GMSK baud rate (1200 or 4800 bps) to GNU Radio's XML-RPC Server.
+        /// </summary>
+        public void SetBaudRate(int baudRate)
+        {
+            if (baudRate != 1200 && baudRate != 4800) return;
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                SendXmlRpcInt("set_baud_rate", baudRate);
+            });
+            EmitText($"[PLUTO SDR] RF GMSK Baud Rate set to {baudRate} bps (XML-RPC :8080)\r\n");
+        }
+
+        private void SendXmlRpcInt(string methodName, int value)
+        {
+            try
+            {
+                string body =
+                    "<?xml version=\"1.0\"?>" +
+                    $"<methodCall><methodName>{methodName}</methodName>" +
+                    $"<params><param><value><int>{value}</int></value></param></params></methodCall>";
+                byte[] bodyBytes = Encoding.UTF8.GetBytes(body);
+                string req =
+                    $"POST /RPC2 HTTP/1.1\r\nHost: {host}:{xmlRpcPort}\r\n" +
+                    $"Content-Type: text/xml\r\nContent-Length: {bodyBytes.Length}\r\nConnection: close\r\n\r\n";
+                byte[] hdrBytes = Encoding.ASCII.GetBytes(req);
+
+                using (var client = new TcpClient())
+                {
+                    var ar = client.BeginConnect(host, xmlRpcPort, null, null);
+                    if (!ar.AsyncWaitHandle.WaitOne(TimeSpan.FromMilliseconds(300))) return;
+                    client.EndConnect(ar);
+                    using (var st = client.GetStream())
+                    {
+                        st.WriteTimeout = 300;
+                        st.Write(hdrBytes, 0, hdrBytes.Length);
+                        st.Write(bodyBytes, 0, bodyBytes.Length);
+                        st.Flush();
+                    }
+                }
+            }
+            catch { }
+        }
+
         private void SendXmlRpcDouble(string methodName, double value)
         {
             try
@@ -158,7 +202,7 @@ namespace OpenBirdsOperation
 
             string cwInfo = cwOk ? $" / :{cwPort} CW" : " (CW :8003 not active - reload gmsk4800_gs.grc)";
             EmitText($"[PLUTO SDR] Connected directly to GNU Radio ({host}:{txPort} TX / :{rxPort} RX{cwInfo})\r\n" +
-                     $"[PLUTO SDR] Ready | GMSK 4800 bps + CW Morse | Uplink 435.313 MHz | Downlink 437.375 MHz\r\n");
+                     $"[PLUTO SDR] Ready | GMSK 1200/4800 bps + CW Morse | Uplink 435.313 MHz | Downlink 437.375 MHz\r\n");
         }
 
         private static TcpClient ConnectSingle(string host, int port, string label)

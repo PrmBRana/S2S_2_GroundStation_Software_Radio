@@ -186,18 +186,24 @@ class blk(gr.basic_block):
         return iq
 
     def _modulate_gmsk(self, raw):
-        """Generate GMSK 4800 bps complex64 baseband samples matching digital.gfsk_mod."""
+        """Generate GMSK (4800 or 1200 bps) complex64 baseband samples matching digital.gfsk_mod."""
+        sps = max(2, int(self.sps))
+        g_taps = np.array(firdes.gaussian(1.0, sps, 0.5, 4 * sps), dtype=np.float64)
+        sq_taps = np.ones(sps, dtype=np.float64)
+        gmsk_taps = np.convolve(g_taps, sq_taps)
+        gmsk_taps /= np.sum(gmsk_taps)
+        sensitivity = np.pi / (2.0 * float(sps))
         arr = np.frombuffer(raw, dtype=np.uint8)
         bits = np.unpackbits(arr)
         nrz = (bits.astype(np.float64) * 2.0) - 1.0
-        upsampled = np.zeros(len(nrz) * self.sps, dtype=np.float64)
-        upsampled[::self.sps] = nrz * self.sps
-        filtered = np.convolve(upsampled, self._gmsk_taps, mode='full')
-        phase = np.cumsum(filtered * self.sensitivity)
+        upsampled = np.zeros(len(nrz) * sps, dtype=np.float64)
+        upsampled[::sps] = nrz * sps
+        filtered = np.convolve(upsampled, gmsk_taps, mode='full')
+        phase = np.cumsum(filtered * sensitivity)
         iq = np.exp(1j * phase).astype(np.complex64)
         # 50 ms zero tail (>32768 samples @ 960 kS/s) so iio_pluto_sink flushes every GMSK packet completely
         tail = np.zeros(int(round(0.050 * self.samp_rate)), dtype=np.complex64)
-        print(f'[GMSK TX] {len(raw)} bytes -> {len(iq)} samples', flush=True)
+        print(f'[GMSK TX] {len(raw)} bytes @ {self.samp_rate // sps} bps -> {len(iq)} samples', flush=True)
         return np.concatenate([iq, tail])
 
     def _publish_iq(self, iq):

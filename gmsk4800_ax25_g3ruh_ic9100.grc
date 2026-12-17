@@ -1,0 +1,679 @@
+options:
+  parameters:
+    author: ''
+    catch_exceptions: 'True'
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: Standalone GNU Radio GMSK 4800 bps AX.25 G3RUH TX & RX for Icom IC-9100
+      (FM-D Baseband recommended, or Wideband USB IF)
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: gmsk4800_ax25_g3ruh_ic9100
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: GMSK 4800 AX.25 G3RUH TX/RX (IC-9100 FM-D / USB)
+    window_size: (1920,1080)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: audio_device
+  id: parameter
+  parameters:
+    alias: ''
+    comment: IC-9100 USB Audio CODEC (use empty string '' for system default audio)
+    hide: none
+    label: Audio Device
+    short_id: ''
+    type: str
+    value: plughw:CARD=CODEC,DEV=0
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 124.0]
+    rotation: 0
+    state: enabled
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: Fixed 48 kHz audio sample rate
+    value: '48000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [184, 12.0]
+    rotation: 0
+    state: enabled
+- name: baud_rate
+  id: variable_qtgui_chooser
+  parameters:
+    comment: Use 1200 bps for IC-9100 USB cable (USB-D or FM-D); 4800 bps for DATA2 / SDR
+    gui_hint: ''
+    label: Baud Rate (bps)
+    label0: 1200 bps (IC-9100 USB Cable OK)
+    label1: 4800 bps (DATA2 / Wideband)
+    label2: ''
+    label3: ''
+    label4: ''
+    labels: '[]'
+    num_opts: '2'
+    option0: '1200'
+    option1: '4800'
+    option2: '2'
+    option3: '3'
+    option4: '4'
+    options: '[1200, 4800]'
+    orient: Qt.QHBoxLayout
+    type: int
+    value: '1200'
+    widget: radio_buttons
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [280, 12.0]
+    rotation: 0
+    state: enabled
+- name: sps
+  id: variable
+  parameters:
+    comment: '40 for 1200 bps, 10 for 4800 bps'
+    value: int(samp_rate // baud_rate)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [184, 84.0]
+    rotation: 0
+    state: enabled
+- name: radio_mode
+  id: variable_qtgui_chooser
+  parameters:
+    comment: Use FM-D (0) on IC-9100 @ 437.375 MHz (IC-9100 3.6 kHz USB filter is too narrow for 4800 bps GMSK)
+    gui_hint: ''
+    label: Radio Mode
+    label0: FM-D / FM Baseband (IC-9100 @ 437.375 MHz)
+    label1: USB Wideband IF (>=4.5 kHz filter)
+    label2: ''
+    label3: ''
+    label4: ''
+    labels: '[]'
+    num_opts: '2'
+    option0: '0'
+    option1: '1'
+    option2: '2'
+    option3: '3'
+    option4: '4'
+    options: '[0, 1]'
+    orient: Qt.QHBoxLayout
+    type: int
+    value: '0'
+    widget: radio_buttons
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [448, 12.0]
+    rotation: 0
+    state: enabled
+- name: gmsk_if_hz
+  id: variable_qtgui_range
+  parameters:
+    comment: Used in USB-D mode (1800 Hz for 1200 bps on IC-9100 -> tune dial to 437.3732 MHz)
+    gui_hint: ''
+    label: USB IF Center (Hz)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '800'
+    step: '50'
+    stop: '3000'
+    value: '1800'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [712, 12.0]
+    rotation: 0
+    state: enabled
+- name: rx_gain
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: RX Audio Gain
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0.1'
+    step: '0.1'
+    stop: '10.0'
+    value: '1.0'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [872, 12.0]
+    rotation: 0
+    state: enabled
+- name: tx_gain
+  id: variable_qtgui_range
+  parameters:
+    comment: Adjust for clean FM deviation (approx +/-1.2 kHz)
+    gui_hint: ''
+    label: TX Audio Level
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0.05'
+    step: '0.05'
+    stop: '0.9'
+    value: '0.35'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1016, 12.0]
+    rotation: 0
+    state: enabled
+- name: fm_deemph_eq
+  id: variable_qtgui_check_box
+  parameters:
+    comment: Undoes IC-9100 USB Audio CODEC -6 dB/oct FM de-emphasis (keep ON for USB cable, OFF for DATA2)
+    'false': 'False'
+    gui_hint: ''
+    label: IC-9100 USB FM De-Emphasis EQ
+    'true': 'True'
+    type: bool
+    value: 'True'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1160, 12.0]
+    rotation: 0
+    state: enabled
+- name: tx_enable
+  id: variable_qtgui_check_box
+  parameters:
+    comment: Check to transmit an AX.25 G3RUH GMSK packet every 3 seconds
+    'false': 'False'
+    gui_hint: ''
+    label: Enable Periodic TX (every 3s)
+    'true': 'True'
+    type: bool
+    value: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1344, 12.0]
+    rotation: 0
+    state: enabled
+- name: tx_message
+  id: variable_qtgui_entry
+  parameters:
+    comment: Payload text for AX.25 UI packet
+    entry_signal: editingFinished
+    gui_hint: ''
+    label: TX AX.25 Message
+    type: string
+    value: HELLO 9NS2S2 GMSK 4800 G3RUH
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1528, 12.0]
+    rotation: 0
+    state: enabled
+- name: audio_source_0
+  id: audio_source
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: IC-9100 USB Audio RX (48 kHz)
+    device_name: audio_device
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_outputs: '1'
+    ok_to_block: 'True'
+    samp_rate: '48000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [48, 284.0]
+    rotation: 0
+    state: enabled
+- name: blocks_multiply_const_rx
+  id: blocks_multiply_const_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: rx_gain
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [272, 292.0]
+    rotation: 0
+    state: enabled
+- name: qtgui_freq_sink_rx
+  id: qtgui_freq_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    average: '0.2'
+    axislabels: 'True'
+    bw: samp_rate
+    color1: '"blue"'
+    color10: '"dark blue"'
+    color2: '"red"'
+    color3: '"green"'
+    color4: '"black"'
+    color5: '"cyan"'
+    color6: '"magenta"'
+    color7: '"yellow"'
+    color8: '"dark red"'
+    color9: '"dark green"'
+    comment: Live RX audio spectrum from IC-9100
+    ctrlpanel: 'False'
+    fc: '0'
+    fftsize: '1024'
+    freqhalf: 'True'
+    grid: 'True'
+    gui_hint: ''
+    label: Relative Gain
+    label1: IC-9100 Audio RX
+    label10: ''''''
+    label2: ''''''
+    label3: ''''''
+    label4: ''''''
+    label5: ''''''
+    label6: ''''''
+    label7: ''''''
+    label8: ''''''
+    label9: ''''''
+    legend: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: '"IC-9100 RX Audio Spectrum"'
+    nconnections: '1'
+    norm_window: 'False'
+    showports: 'False'
+    tr_chan: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_tag: '""'
+    type: float
+    units: dB
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    ymax: '10'
+    ymin: '-120'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [496, 148.0]
+    rotation: 0
+    state: enabled
+- name: freq_xlating_gmsk_if
+  id: freq_xlating_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    center_freq: gmsk_if_hz
+    comment: USB-D IF path (only used when Radio Mode = 1)
+    decim: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    taps: firdes.low_pass(1.0, samp_rate, 1000 if baud_rate <= 1200 else 2400, 300)
+    type: fcc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [496, 340.0]
+    rotation: 0
+    state: enabled
+- name: analog_quadrature_demod_0
+  id: analog_quadrature_demod_cf
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    gain: samp_rate/(2*math.pi*(baud_rate/4.0))
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [728, 364.0]
+    rotation: 0
+    state: enabled
+- name: blocks_selector_rx_mode
+  id: blocks_selector
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: '0 = FM-D Baseband (direct), 1 = USB IF Demod'
+    enabled: 'True'
+    input_index: radio_mode
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_inputs: '2'
+    num_outputs: '1'
+    output_index: '0'
+    showports: 'True'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [920, 276.0]
+    rotation: 0
+    state: enabled
+- name: fir_filter_deemph_eq
+  id: fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Pre-emphasis EQ (+6 dB/oct @ 350 Hz) to cancel IC-9100 USB FM de-emphasis
+    decim: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_delay: '0'
+    taps: '[22.2, -21.2] if (fm_deemph_eq and radio_mode == 0) else [1.0]'
+    type: fff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1088, 292.0]
+    rotation: 0
+    state: enabled
+- name: dc_blocker_xx_0
+  id: dc_blocker_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Removes DC bias / frequency offset
+    length: '256'
+    long_form: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: ff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1280, 300.0]
+    rotation: 0
+    state: enabled
+- name: low_pass_filter_bb
+  id: low_pass_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    beta: '6.76'
+    comment: Baseband filter (900 Hz for 1200 bps, 3000 Hz for 4800 bps)
+    cutoff_freq: 900 if baud_rate <= 1200 else 3000
+    decim: '1'
+    gain: '1'
+    interp: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    type: fir_filter_fff
+    width: 300 if baud_rate <= 1200 else 800
+    win: window.WIN_HAMMING
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1280, 260.0]
+    rotation: 0
+    state: enabled
+- name: digital_symbol_sync_xx_0
+  id: digital_symbol_sync_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 4800 bps clock recovery (sps=10)
+    constellation: digital.constellation_bpsk().base()
+    damping: '1.0'
+    loop_bw: '0.045'
+    max_dev: '0.5'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nfilters: '128'
+    osps: '1'
+    pfb_mf_taps: '[]'
+    resamp_type: digital.IR_MMSE_8TAP
+    sps: sps
+    ted_gain: '1.0'
+    ted_type: digital.TED_ZERO_CROSSING
+    type: ff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1472, 252.0]
+    rotation: 0
+    state: enabled
+- name: digital_binary_slicer_fb_0
+  id: digital_binary_slicer_fb
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1752, 272.0]
+    rotation: 0
+    state: enabled
+- name: epy_block_ax25_rx
+  id: epy_block
+  parameters:
+    _source_code: "import datetime\nimport numpy as np\nimport pmt\nfrom gnuradio import gr\n\n\nclass blk(gr.sync_block):\n    \"\"\"AX.25 G3RUH 4800 bps RX Deframer (G3RUH -> NRZ-I -> HDLC -> CRC-16/CCITT).\"\"\"\n\n    def __init__(self):\n        gr.sync_block.__init__(\n            self,\n            name='AX.25 G3RUH RX Decoder',\n            in_sig=[np.uint8],\n            out_sig=None,\n        )\n        self.message_port_register_out(pmt.intern('out'))\n        self._sr = 0\n        self._prev_nrzi = 0\n        self._ones = 0\n        self._in_frame = False\n        self._bits = []\n        self._rx_count = 0\n\n    @staticmethod\n    def _crc16_ccitt(data):\n        crc = 0xFFFF\n        for b in data:\n            crc ^= b\n            for _ in range(8):\n                if crc & 1:\n                    crc = (crc >> 1) ^ 0x8408\n                else:\n                    crc >>= 1\n        return crc ^ 0xFFFF\n\n    @staticmethod\n    def _decode_callsign(raw7):\n        chars = ''.join(chr((b >> 1) & 0x7F) for b in raw7[:6]).strip()\n        ssid = (raw7[6] >> 1) & 0x0F\n        return f'{chars}-{ssid}' if ssid else chars\n\n    def _handle_frame(self, frame_bytes):\n        if len(frame_bytes) < 18:\n            return\n        payload = frame_bytes[:-2]\n        rx_fcs = frame_bytes[-2] | (frame_bytes[-1] << 8)\n        calc_fcs = self._crc16_ccitt(payload)\n        if rx_fcs != calc_fcs:\n            return\n\n        self._rx_count += 1\n        ts = datetime.datetime.now().strftime('%H:%M:%S')\n        dst = self._decode_callsign(payload[0:7])\n        src = self._decode_callsign(payload[7:14])\n        info = payload[16:] if len(payload) > 16 else b''\n        ascii_info = ''.join(chr(c) if 32 <= c < 127 else '.' for c in info)\n        print(\n            f'\\n[RX AX.25 #{self._rx_count} | {ts}] {src} -> {dst} | CRC OK | {len(payload)} bytes\\n'\n            f'  ASCII: {ascii_info}\\n'\n            f'  HEX  : {info.hex(\" \")}',\n            flush=True,\n        )\n        vec = pmt.init_u8vector(len(payload), list(payload))\n        self.message_port_pub(pmt.intern('out'), pmt.cons(pmt.PMT_NIL, vec))\n\n    def work(self, input_items, output_items):\n        bits = input_items[0]\n        sr = self._sr\n        prev = self._prev_nrzi\n        ones = self._ones\n        in_frame = self._in_frame\n        cur_bits = self._bits\n\n        for raw_b in bits:\n            b = int(raw_b) & 1\n            # 1. G3RUH descramble (1 + x^12 + x^17)\n            nrzi = b ^ ((sr >> 11) & 1) ^ ((sr >> 16) & 1)\n            sr = ((sr << 1) | b) & 0x1FFFF\n\n            # 2. NRZ-I decode (same bit = 1, transition = 0 -> polarity invariant!)\n            hdlc_bit = 1 if nrzi == prev else 0\n            prev = nrzi\n\n            # 3. HDLC 0x7E flag detection & bit unstuffing\n            if hdlc_bit == 1:\n                ones += 1\n                if ones >= 7:\n                    in_frame = False\n                    cur_bits = []\n                elif in_frame:\n                    cur_bits.append(1)\n            else:\n                if ones == 5:\n                    # Stuffed zero: discard\n                    pass\n                elif ones == 6:\n                    # Flag 0x7E (01111110): end previous frame (strip 0 + six 1s), start next\n                    if in_frame and len(cur_bits) >= 7:\n                        fbits = cur_bits[:-7]\n                        if len(fbits) >= 144 and (len(fbits) % 8) == 0:\n                            fbytes = bytearray()\n                            for i in range(0, len(fbits), 8):\n                                val = 0\n                                for k in range(8):\n                                    val |= (fbits[i + k] << k)\n                                fbytes.append(val)\n                            self._handle_frame(bytes(fbytes))\n                    in_frame = True\n                    cur_bits = []\n                else:\n                    if in_frame:\n                        cur_bits.append(0)\n                ones = 0\n\n            if len(cur_bits) > 4096:\n                in_frame = False\n                cur_bits = []\n\n        self._sr = sr\n        self._prev_nrzi = prev\n        self._ones = ones\n        self._in_frame = in_frame\n        self._bits = cur_bits\n        return len(bits)\n"
+    affinity: ''
+    alias: ''
+    comment: Decodes G3RUH -> NRZ-I -> HDLC -> AX.25 (CRC-16 verified) and prints packets
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    _io_cache: ('AX.25 G3RUH RX Decoder', 'blk', [], [('0', 'byte', 1)], [('out', 'message', 1)], 'AX.25 G3RUH 4800 bps RX Deframer (G3RUH -> NRZ-I -> HDLC -> CRC-16/CCITT).', [])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1736, 352.0]
+    rotation: 0
+    state: enabled
+- name: blocks_message_debug_0
+  id: blocks_message_debug
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    en_uvec: 'True'
+    log_level: info
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1752, 456.0]
+    rotation: 0
+    state: enabled
+- name: blocks_message_strobe_tx
+  id: blocks_message_strobe
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Triggers TX every 3000 ms when Enable Periodic TX is checked
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    msg: pmt.intern("TICK")
+    period: '3000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [48, 524.0]
+    rotation: 0
+    state: enabled
+- name: epy_block_ax25_tx
+  id: epy_block
+  parameters:
+    _source_code: "import numpy as np\nimport pmt\nfrom gnuradio import gr\nfrom gnuradio.filter import firdes\n\n\nclass blk(gr.basic_block):\n    \"\"\"AX.25 G3RUH 4800 bps GMSK Audio TX Modulator (FM-D baseband or USB IF).\"\"\"\n\n    def __init__(\n        self,\n        samp_rate=48000,\n        sps=10,\n        radio_mode=0,\n        if_freq=2400.0,\n        tx_enable=False,\n        tx_message='HELLO 9NS2S2 GMSK 4800 G3RUH',\n        src_call='9N1GS',\n        dst_call='9NS2S2',\n    ):\n        gr.basic_block.__init__(\n            self,\n            name='AX.25 G3RUH GMSK Audio TX',\n            in_sig=None,\n            out_sig=None,\n        )\n        self.samp_rate = int(samp_rate)\n        self.sps = int(sps)\n        self.radio_mode = int(radio_mode)\n        self.if_freq = float(if_freq)\n        self.tx_enable = bool(tx_enable)\n        self.tx_message = str(tx_message)\n        self.src_call = str(src_call)\n        self.dst_call = str(dst_call)\n        self._tx_count = 0\n\n        g_taps = np.array(firdes.gaussian(1.0, self.sps, 0.5, 4 * self.sps), dtype=np.float64)\n        sq_taps = np.ones(self.sps, dtype=np.float64)\n        self._gmsk_taps = np.convolve(g_taps, sq_taps)\n        self._gmsk_taps /= np.sum(self._gmsk_taps)\n        self._sensitivity = np.pi / (2.0 * float(self.sps))\n\n        self.message_port_register_in(pmt.intern('trig'))\n        self.message_port_register_out(pmt.intern('out'))\n        self.set_msg_handler(pmt.intern('trig'), self._handle_trig)\n\n    @staticmethod\n    def _encode_callsign(call, ssid=0, last=False):\n        c = call.upper().ljust(6)[:6]\n        out = bytearray((ord(ch) << 1) for ch in c)\n        ssid_byte = 0x60 | ((ssid & 0x0F) << 1) | (1 if last else 0)\n        out.append(ssid_byte)\n        return bytes(out)\n\n    @staticmethod\n    def _crc16_ccitt(data):\n        crc = 0xFFFF\n        for b in data:\n            crc ^= b\n            for _ in range(8):\n                if crc & 1:\n                    crc = (crc >> 1) ^ 0x8408\n                else:\n                    crc >>= 1\n        return crc ^ 0xFFFF\n\n    def _build_ax25_g3ruh_bits(self, payload_text):\n        frame = (\n            self._encode_callsign(self.dst_call, 0, last=False)\n            + self._encode_callsign(self.src_call, 0, last=True)\n            + b'\\x03\\xf0'\n            + payload_text.encode('utf-8', errors='replace')\n        )\n        fcs = self._crc16_ccitt(frame)\n        frame_with_fcs = frame + bytes([fcs & 0xFF, (fcs >> 8) & 0xFF])\n\n        # HDLC framing: 40 preamble 0x7E flags + bit-stuffed body + 8 postamble flags\n        flag_bits = [0, 1, 1, 1, 1, 1, 1, 0]\n        hdlc = flag_bits * 40\n        ones = 0\n        for byte in frame_with_fcs:\n            for k in range(8):  # LSB first\n                bit = (byte >> k) & 1\n                hdlc.append(bit)\n                if bit == 1:\n                    ones += 1\n                    if ones == 5:\n                        hdlc.append(0)\n                        ones = 0\n                else:\n                    ones = 0\n        hdlc.extend(flag_bits * 8)\n\n        # NRZ-I encode\n        nrzi = []\n        state = 1\n        for b in hdlc:\n            if b == 0:\n                state ^= 1\n            nrzi.append(state)\n\n        # G3RUH scramble (1 + x^12 + x^17)\n        sr = 0x1FFFF\n        scrambled = []\n        for b in nrzi:\n            out_b = b ^ ((sr >> 11) & 1) ^ ((sr >> 16) & 1)\n            sr = ((sr << 1) | out_b) & 0x1FFFF\n            scrambled.append(out_b)\n        return np.array(scrambled, dtype=np.float64), len(frame)\n\n    def _modulate_gmsk_audio(self, bits):\n        sps = max(2, int(self.sps))\n        g_taps = np.array(firdes.gaussian(1.0, sps, 0.5, 4 * sps), dtype=np.float64)\n        sq_taps = np.ones(sps, dtype=np.float64)\n        gmsk_taps = np.convolve(g_taps, sq_taps)\n        gmsk_taps /= np.sum(gmsk_taps)\n        sensitivity = np.pi / (2.0 * float(sps))\n\n        nrz = (bits * 2.0) - 1.0\n        upsampled = np.zeros(len(nrz) * sps, dtype=np.float64)\n        upsampled[::sps] = nrz * sps\n        filtered = np.convolve(upsampled, gmsk_taps, mode='full')\n\n        if self.radio_mode == 0:\n            # FM-D / FM Baseband GMSK audio (feeds IC-9100 FM modulator directly)\n            audio = filtered\n        else:\n            # USB-D IF GMSK audio (carrier at if_freq Hz)\n            phase = np.cumsum(filtered * sensitivity)\n            n = np.arange(len(phase), dtype=np.float64)\n            audio = np.cos(2.0 * np.pi * self.if_freq * n / float(self.samp_rate) + phase)\n\n        ramp = min(int(0.005 * self.samp_rate), len(audio) // 4)\n        if ramp > 1:\n            t = np.linspace(0.0, np.pi, ramp, dtype=np.float64)\n            env = 0.5 * (1.0 - np.cos(t))\n            audio[:ramp] *= env\n            audio[-ramp:] *= env[::-1]\n\n        pad = np.zeros(int(0.02 * self.samp_rate), dtype=np.float32)\n        return np.concatenate([pad, audio.astype(np.float32), pad])\n\n    def _handle_trig(self, msg):\n        if not self.tx_enable:\n            return\n        self._tx_count += 1\n        text = f'{self.tx_message} #{self._tx_count}'\n        bits, frame_len = self._build_ax25_g3ruh_bits(text)\n        audio = self._modulate_gmsk_audio(bits)\n        dur = len(audio) / float(self.samp_rate)\n        mode_str = 'FM-D Baseband' if self.radio_mode == 0 else f'USB-IF @ {self.if_freq:.0f} Hz'\n        print(\n            f'[TX AX.25 #{self._tx_count}] {self.src_call} -> {self.dst_call} | '\n            f'\"{text}\" ({frame_len} bytes, {dur:.2f}s, {mode_str})',\n            flush=True,\n        )\n        chunk_size = 1024\n        for start in range(0, len(audio), chunk_size):\n            chunk = np.ascontiguousarray(audio[start:start + chunk_size], dtype=np.float32)\n            vec = pmt.init_f32vector(len(chunk), chunk.tolist())\n            self.message_port_pub(pmt.intern('out'), pmt.cons(pmt.PMT_NIL, vec))\n"
+    affinity: ''
+    alias: ''
+    comment: Generates AX.25 UI + CRC-16 + HDLC + NRZ-I + G3RUH + GMSK 4800 (FM-D Baseband or USB-IF)
+    dst_call: '''9NS2S2'''
+    if_freq: gmsk_if_hz
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    radio_mode: radio_mode
+    samp_rate: samp_rate
+    sps: sps
+    src_call: '''9N1GS'''
+    tx_enable: tx_enable
+    tx_message: tx_message
+  states:
+    _io_cache: ('AX.25 G3RUH GMSK Audio TX', 'blk', [('samp_rate', '48000'), ('sps', '10'), ('radio_mode', '0'), ('if_freq', '2400.0'), ('tx_enable', 'False'), ('tx_message', "'HELLO 9NS2S2 GMSK 4800 G3RUH'"), ('src_call', "'9N1GS'"), ('dst_call', "'9NS2S2'")], [('trig', 'message', 1)], [('out', 'message', 1)], 'AX.25 G3RUH 4800 bps GMSK Audio TX Modulator (FM-D baseband or USB IF).', ['dst_call', 'if_freq', 'radio_mode', 'samp_rate', 'sps', 'src_call', 'tx_enable', 'tx_message'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [296, 476.0]
+    rotation: 0
+    state: enabled
+- name: pdu_pdu_to_tagged_stream_tx
+  id: pdu_pdu_to_tagged_stream
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    tag: packet_len
+    type: float
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [600, 532.0]
+    rotation: 0
+    state: enabled
+- name: blocks_multiply_const_tx
+  id: blocks_multiply_const_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: tx_gain
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [840, 532.0]
+    rotation: 0
+    state: enabled
+- name: audio_sink_0
+  id: audio_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: IC-9100 USB Audio TX (48 kHz)
+    device_name: audio_device
+    num_inputs: '1'
+    ok_to_block: 'True'
+    samp_rate: '48000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1048, 524.0]
+    rotation: 0
+    state: enabled
+
+connections:
+- [analog_quadrature_demod_0, '0', blocks_selector_rx_mode, '1']
+- [audio_source_0, '0', blocks_multiply_const_rx, '0']
+- [blocks_message_strobe_tx, strobe, epy_block_ax25_tx, trig]
+- [blocks_multiply_const_rx, '0', blocks_selector_rx_mode, '0']
+- [blocks_multiply_const_rx, '0', freq_xlating_gmsk_if, '0']
+- [blocks_multiply_const_rx, '0', qtgui_freq_sink_rx, '0']
+- [blocks_multiply_const_tx, '0', audio_sink_0, '0']
+- [blocks_selector_rx_mode, '0', fir_filter_deemph_eq, '0']
+- [fir_filter_deemph_eq, '0', dc_blocker_xx_0, '0']
+- [dc_blocker_xx_0, '0', low_pass_filter_bb, '0']
+- [digital_binary_slicer_fb_0, '0', epy_block_ax25_rx, '0']
+- [digital_symbol_sync_xx_0, '0', digital_binary_slicer_fb_0, '0']
+- [epy_block_ax25_rx, out, blocks_message_debug_0, print]
+- [epy_block_ax25_tx, out, pdu_pdu_to_tagged_stream_tx, pdus]
+- [freq_xlating_gmsk_if, '0', analog_quadrature_demod_0, '0']
+- [low_pass_filter_bb, '0', digital_symbol_sync_xx_0, '0']
+- [pdu_pdu_to_tagged_stream_tx, '0', blocks_multiply_const_tx, '0']
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.9.2

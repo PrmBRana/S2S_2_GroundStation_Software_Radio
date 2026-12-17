@@ -944,12 +944,17 @@ namespace OpenBirdsOperation
                             if (vid == "10c4") // Silicon Labs CP210x (Icom IC-9100 / IC-9700 / IC-7300)
                             {
                                 RadioPortComboBox.SelectedIndex = idx;
+                                if (RadioBaudComboBox.Items.Contains("19200"))
+                                {
+                                    RadioBaudComboBox.SelectedItem = "19200";
+                                    RadioBaudComboBox.Text = "19200";
+                                }
                                 RadioConnectButton_Click(this, EventArgs.Empty);
                                 if (RadioPortConnected)
                                 {
                                     autoRadioPort = portName;
                                     if (RxDataTextBox != null)
-                                        RxDataTextBox.AppendText($"[AUTO-CONNECT] Icom IC-9100 CAT connected on {portName} (CI-V {civAddress:X2})\n");
+                                        RxDataTextBox.AppendText($"[AUTO-CONNECT] Icom IC-9100 CAT connected on {portName} @ 19200 baud (CI-V {civAddress:X2})\n");
                                 }
                                 break;
                             }
@@ -1543,16 +1548,15 @@ namespace OpenBirdsOperation
 
         public void ChangeFrequency(int freq)
         {
-            //Set radio for command uplink
+            //Set radio frequency via standard Icom CI-V (0x05 Set Operating Frequency: FE FE <civ> E0 05 <5B BCD> FD)
             if (RadioPortConnected == true)
             {
-                //            byte[] frequency_command = { 0xFE, 0xFE, 0x00, 0x9D, 0x00, 0x00, 0x30, 0x31, 0x35, 0x04, 0xFD };   //435.313MHz
                 byte[] freqCMD = new byte[11];
                 freqCMD[0] = 0xFE;
                 freqCMD[1] = 0xFE;
-                freqCMD[2] = 0x00;
-                freqCMD[3] = BitConverter.GetBytes(civAddress)[0];
-                freqCMD[4] = 0x00; //Change freqency command 0x00
+                freqCMD[2] = BitConverter.GetBytes(civAddress)[0];
+                freqCMD[3] = 0xE0; // Controller (PC) address
+                freqCMD[4] = 0x05; // Standard Set Operating Frequency command
                 freqCMD[5] = BitConverter.GetBytes(freq / 1 % 10 + freq / 10 % 10 * 16)[0];    //0x12 -> XXXXXXXX12Hz
                 freqCMD[6] = BitConverter.GetBytes(freq / 100 % 10 + freq / 1000 % 10 * 16)[0];    //0x34 -> XXXXXX34XXHz
                 freqCMD[7] = BitConverter.GetBytes(freq / 10000 % 10 + freq / 100000 % 10 * 16)[0];    //0x56 -> XXXX56XXXXHz
@@ -1560,7 +1564,6 @@ namespace OpenBirdsOperation
                 freqCMD[9] = BitConverter.GetBytes(freq / 100000000 % 10 + freq / 1000000000 % 10 * 16)[0];    //0x90 -> 90XXXXXXXXHz
                 freqCMD[10] = 0xFD;
 
-                //Console.WriteLine(BitConverter.ToString(freqCMD));
                 RadioPort.Write(freqCMD, 0, freqCMD.Length);
             }
 
@@ -1720,23 +1723,34 @@ namespace OpenBirdsOperation
 
         public void ChangeCW()
         {
-            //Set radio for command uplink
             if (RadioPortConnected == true)
             {
-                byte[] radioMode_CW = { 0xFE, 0xFE, 0x00, 0x7C, 0x01, 0x03, 0x01, 0xFD, 0xFE, 0xFE, 0x00, 0x7C, 0x1A, 0x06, 0x00, 0x00, 0xFD };   //CW, Data mode off
-                radioMode_CW[3] = BitConverter.GetBytes(civAddress)[0];
+                byte civ = BitConverter.GetBytes(civAddress)[0];
+                byte[] radioMode_CW = { 0xFE, 0xFE, civ, 0xE0, 0x06, 0x03, 0x01, 0xFD, 0xFE, 0xFE, civ, 0xE0, 0x1A, 0x06, 0x00, 0x00, 0xFD };   //CW, Data mode off
                 RadioPort.Write(radioMode_CW, 0, radioMode_CW.Length);
             }
         }
 
         public void ChangeFMD()
         {
-            //Set radio for command uplink
             if (RadioPortConnected == true)
             {
-                byte[] radioMode_FMD = { 0xFE, 0xFE, 0x00, 0x7C, 0x01, 0x05, 0x01, 0xFD, 0xFE, 0xFE, 0x00, 0x7C, 0x1A, 0x06, 0x01, 0x01, 0xFD };  //FM, Data mode on
-                radioMode_FMD[3] = BitConverter.GetBytes(civAddress)[0];
+                byte civ = BitConverter.GetBytes(civAddress)[0];
+                byte[] radioMode_FMD = { 0xFE, 0xFE, civ, 0xE0, 0x06, 0x05, 0x01, 0xFD, 0xFE, 0xFE, civ, 0xE0, 0x1A, 0x06, 0x01, 0x01, 0xFD };  //FM, Data mode on
                 RadioPort.Write(radioMode_FMD, 0, radioMode_FMD.Length);
+            }
+        }
+
+        private void TncBaudComboBox_PlutoBaudChanged(object sender, EventArgs e)
+        {
+            if (plutoSdrConnected && plutoSdrLink != null && plutoSdrLink.IsConnected)
+            {
+                string selText = TncBaudComboBox.SelectedItem != null ? TncBaudComboBox.SelectedItem.ToString() : TncBaudComboBox.Text;
+                int rfBaud = 0;
+                if (int.TryParse(selText, out rfBaud) && (rfBaud == 1200 || rfBaud == 4800))
+                {
+                    plutoSdrLink.SetBaudRate(rfBaud);
+                }
             }
         }
 
@@ -1788,8 +1802,18 @@ namespace OpenBirdsOperation
                         TncPortConnected = true;
                         TransmitButton.Enabled = true;
                         TncPortComboBox.Enabled = false;
-                        TncBaudComboBox.Enabled = false;
+                        // Keep TncBaudComboBox enabled for live 1200 / 4800 bps GMSK switching via GNU Radio XML-RPC
+                        TncBaudComboBox.Enabled = true;
                         TncConnectButton.Text = "DisConnect";
+
+                        int selectedRfBaud = 0;
+                        string selBaudText = TncBaudComboBox.SelectedItem != null ? TncBaudComboBox.SelectedItem.ToString() : TncBaudComboBox.Text;
+                        if (int.TryParse(selBaudText, out selectedRfBaud) && (selectedRfBaud == 1200 || selectedRfBaud == 4800))
+                        {
+                            plutoSdrLink.SetBaudRate(selectedRfBaud);
+                        }
+                        TncBaudComboBox.SelectedIndexChanged -= TncBaudComboBox_PlutoBaudChanged;
+                        TncBaudComboBox.SelectedIndexChanged += TncBaudComboBox_PlutoBaudChanged;
 
                         FmdRadioButton.Checked = true;
                         FmdRadioButton.Enabled = true; // Telemetry
