@@ -1056,15 +1056,16 @@ namespace OpenBirdsOperation
                 }
 
                 string morsePattern = isMorseRadioMode ? ConvertTextToMorse(Sending_command) : null;
-                if (isMorseRadioMode)
+                if (isMorseRadioMode && cwSoundEnabled && selectedSoundProfile != 6)
                 {
                     string textToPlay = Sending_command;
                     Task.Run(() =>
                     {
                         try
                         {
+                            if (!cwSoundEnabled || selectedSoundProfile == 6) return;
                             byte[] wav = BuildMorseWavBytes(textToPlay, 4);
-                            if (wav != null && wav.Length > 44) PlayWavBytes(wav);
+                            if (wav != null && wav.Length > 44 && cwSoundEnabled && selectedSoundProfile != 6) PlayWavBytes(wav);
                         }
                         catch { }
                     });
@@ -1141,6 +1142,16 @@ namespace OpenBirdsOperation
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 return;
+            }
+
+            // Compare ADCS/EPDM opcode against satellite OBC_main accepted opcodes (CC 5E BD, not CC 5E D0)
+            if ((cmdBytes[1] == "03" || cmdBytes[1] == "06" || cmdBytes[1] == "05" || cmdBytes[1] == "07" || cmdBytes[1] == "08") &&
+                cmdBytes[2] == "CC" && cmdBytes[3] == "5E" && cmdBytes[4] == "D0")
+            {
+                cmdBytes[4] = "BD";
+                Sending_command = string.Join(" ", cmdBytes);
+                if (Command_HEX != null) Command_HEX.Text = Sending_command;
+                if (RxDataTextBox != null) RxDataTextBox.AppendText($"[CMD AUTO-FIX] Corrected opcode CC 5E D0 -> CC 5E BD: {Sending_command}\n");
             }
 
             if ((cmdBytes[1] == "03" || cmdBytes[1] == "05" || cmdBytes[1] == "06" ||
@@ -1798,6 +1809,13 @@ namespace OpenBirdsOperation
                             catch { }
                         };
                         plutoSdrLink.Connect();
+                        // Prevent FmdRadioButton_CheckedChanged from auto-TXing on connect
+                        plutoSdrConnected = false;
+                        TncPortConnected = false;
+                        FmdRadioButton.Checked = true;
+                        FmdRadioButton.Enabled = true; // Telemetry
+                        CwRadioButton.Enabled = true;  // Digipeater
+
                         plutoSdrConnected = true;
                         TncPortConnected = true;
                         TransmitButton.Enabled = true;
@@ -1808,16 +1826,19 @@ namespace OpenBirdsOperation
 
                         int selectedRfBaud = 0;
                         string selBaudText = TncBaudComboBox.SelectedItem != null ? TncBaudComboBox.SelectedItem.ToString() : TncBaudComboBox.Text;
-                        if (int.TryParse(selBaudText, out selectedRfBaud) && (selectedRfBaud == 1200 || selectedRfBaud == 4800))
+                        if (!int.TryParse(selBaudText, out selectedRfBaud) || (selectedRfBaud != 1200 && selectedRfBaud != 4800))
                         {
-                            plutoSdrLink.SetBaudRate(selectedRfBaud);
+                            // Default to 1200 bps (IC-9100 USB audio compatible) when a UART baud (e.g. 115200) was selected
+                            selectedRfBaud = 1200;
+                            if (TncBaudComboBox.Items.Contains("1200"))
+                            {
+                                TncBaudComboBox.SelectedItem = "1200";
+                            }
+                            TncBaudComboBox.Text = "1200";
                         }
+                        plutoSdrLink.SetBaudRate(selectedRfBaud);
                         TncBaudComboBox.SelectedIndexChanged -= TncBaudComboBox_PlutoBaudChanged;
                         TncBaudComboBox.SelectedIndexChanged += TncBaudComboBox_PlutoBaudChanged;
-
-                        FmdRadioButton.Checked = true;
-                        FmdRadioButton.Enabled = true; // Telemetry
-                        CwRadioButton.Enabled = true;  // Digipeater
                         return;
                     }
 
@@ -4789,6 +4810,7 @@ namespace OpenBirdsOperation
                 btnCwSoundToggle.Click += (s, e) =>
                 {
                     cwSoundEnabled = !cwSoundEnabled;
+                    s_soundEnabled = cwSoundEnabled;
                     btnCwSoundToggle.Text = cwSoundEnabled ? "Sound: ON" : "Sound: OFF";
                     btnCwSoundToggle.BackColor = cwSoundEnabled
                         ? Color.FromArgb(21, 128, 61)
@@ -4797,6 +4819,7 @@ namespace OpenBirdsOperation
                     {
                         string dump;
                         while (cwSoundQueue.TryDequeue(out dump)) { }
+                        StopActiveSound();
                     }
                 };
                 panelCwLive.Controls.Add(btnCwSoundToggle);
@@ -4820,12 +4843,21 @@ namespace OpenBirdsOperation
                     "High Ping (900Hz)",
                     "Radio Bell",
                     "CW Only",
-                    "GMSK Only"
+                    "GMSK Only",
+                    "Silent"
                 });
                 cmbSoundProfile.SelectedIndex = 0;
                 cmbSoundProfile.SelectedIndexChanged += (s, e) =>
                 {
                     selectedSoundProfile = cmbSoundProfile.SelectedIndex;
+                    s_soundSilent = (selectedSoundProfile == 6);
+                    if (s_soundSilent)
+                    {
+                        string dump;
+                        while (cwSoundQueue.TryDequeue(out dump)) { }
+                        StopActiveSound();
+                        return;
+                    }
                     if (!cwSoundEnabled) return;
                     if (selectedSoundProfile == 4) EnqueueCwMorseSound("E");
                     else EnqueueGmskPacketSound(true);
@@ -5285,7 +5317,7 @@ namespace OpenBirdsOperation
 
         private void EnqueueCwMorseSound(string text)
         {
-            if (!cwSoundEnabled || selectedSoundProfile == 5 || string.IsNullOrEmpty(text)) return;
+            if (!cwSoundEnabled || selectedSoundProfile == 5 || selectedSoundProfile == 6 || string.IsNullOrEmpty(text)) return;
             EnsureSoundWorkerStarted();
             if (cwSoundQueue.Count < 64)
             {
@@ -5296,7 +5328,7 @@ namespace OpenBirdsOperation
 
         private void EnqueueGmskPacketSound(bool forcePreview = false)
         {
-            if (!cwSoundEnabled || selectedSoundProfile == 4) return;
+            if (!cwSoundEnabled || selectedSoundProfile == 4 || selectedSoundProfile == 6) return;
             DateTime now = DateTime.UtcNow;
             if (!forcePreview && (now - lastGmskSoundUtc).TotalMilliseconds < 150) return;
             lastGmskSoundUtc = now;
@@ -5310,7 +5342,7 @@ namespace OpenBirdsOperation
 
         private void EnqueueAckSound(bool forcePreview = false)
         {
-            if (!cwSoundEnabled || selectedSoundProfile == 4 || selectedAckSound == 4) return;
+            if (!cwSoundEnabled || selectedSoundProfile == 4 || selectedSoundProfile == 6 || selectedAckSound == 4) return;
             DateTime now = DateTime.UtcNow;
             if (!forcePreview && (now - lastAckSoundUtc).TotalMilliseconds < 150) return;
             lastAckSoundUtc = now;
@@ -5324,7 +5356,7 @@ namespace OpenBirdsOperation
 
         private void EnqueueNackSound(bool forcePreview = false)
         {
-            if (!cwSoundEnabled || selectedSoundProfile == 4 || selectedNackSound == 4) return;
+            if (!cwSoundEnabled || selectedSoundProfile == 4 || selectedSoundProfile == 6 || selectedNackSound == 4) return;
             DateTime now = DateTime.UtcNow;
             if (!forcePreview && (now - lastNackSoundUtc).TotalMilliseconds < 150) return;
             lastNackSoundUtc = now;
@@ -5351,7 +5383,7 @@ namespace OpenBirdsOperation
                         else if (item == NackSoundToken) wav = BuildNackWavBytes(selectedNackSound);
                         else if (item == GmskSoundToken) wav = BuildGmskWavBytes(profile);
                         else wav = BuildMorseWavBytes(item, profile);
-                        if (wav != null && wav.Length > 44)
+                        if (cwSoundEnabled && wav != null && wav.Length > 44)
                         {
                             PlayWavBytes(wav);
                         }
@@ -5553,8 +5585,30 @@ namespace OpenBirdsOperation
             }
         }
 
+        private static volatile bool s_soundEnabled = true;
+        private static volatile bool s_soundSilent = false;
+        private static readonly object soundProcLock = new object();
+        private static Process activeSoundProc = null;
+
+        private static void StopActiveSound()
+        {
+            lock (soundProcLock)
+            {
+                if (activeSoundProc != null)
+                {
+                    try
+                    {
+                        if (!activeSoundProc.HasExited) activeSoundProc.Kill();
+                    }
+                    catch { }
+                    activeSoundProc = null;
+                }
+            }
+        }
+
         private static void PlayWavBytes(byte[] wav)
         {
+            if (!s_soundEnabled || s_soundSilent || wav == null || wav.Length <= 44) return;
             if (Environment.OSVersion.Platform == PlatformID.Unix)
             {
                 try
@@ -5569,15 +5623,27 @@ namespace OpenBirdsOperation
                     {
                         if (proc != null)
                         {
-                            proc.StandardInput.BaseStream.Write(wav, 0, wav.Length);
-                            proc.StandardInput.Close();
-                            proc.WaitForExit(3000);
+                            lock (soundProcLock) { activeSoundProc = proc; }
+                            try
+                            {
+                                proc.StandardInput.BaseStream.Write(wav, 0, wav.Length);
+                                proc.StandardInput.Close();
+                                proc.WaitForExit(3000);
+                            }
+                            finally
+                            {
+                                lock (soundProcLock)
+                                {
+                                    if (ReferenceEquals(activeSoundProc, proc)) activeSoundProc = null;
+                                }
+                            }
                             return;
                         }
                     }
                 }
                 catch { }
             }
+            if (!s_soundEnabled || s_soundSilent) return;
             using (var ms = new MemoryStream(wav))
             using (var sp = new SoundPlayer(ms))
             {

@@ -19,7 +19,7 @@ namespace OpenBirdsOperation
         private const int RadioFixedPacketLen = 200;
         private const int LeadingFlagsDefault = 20;
         private const int TrailingFlushBytes = 16;
-        private const string UplinkDestCall = "9NS2S2";
+        private const string UplinkDestCall = "9N2SJ";
         private const int UplinkDestSsid = 1;
         private const string UplinkSrcCall = "GROUND";
         private const int UplinkSrcSsid = 0;
@@ -118,9 +118,16 @@ namespace OpenBirdsOperation
                     using (var st = client.GetStream())
                     {
                         st.WriteTimeout = 300;
+                        st.ReadTimeout = 300;
                         st.Write(hdrBytes, 0, hdrBytes.Length);
                         st.Write(bodyBytes, 0, bodyBytes.Length);
                         st.Flush();
+                        try
+                        {
+                            byte[] respBuf = new byte[256];
+                            st.Read(respBuf, 0, respBuf.Length);
+                        }
+                        catch { }
                     }
                 }
             }
@@ -150,9 +157,16 @@ namespace OpenBirdsOperation
                     using (var st = client.GetStream())
                     {
                         st.WriteTimeout = 300;
+                        st.ReadTimeout = 300;
                         st.Write(hdrBytes, 0, hdrBytes.Length);
                         st.Write(bodyBytes, 0, bodyBytes.Length);
                         st.Flush();
+                        try
+                        {
+                            byte[] respBuf = new byte[256];
+                            st.Read(respBuf, 0, respBuf.Length);
+                        }
+                        catch { }
                     }
                 }
             }
@@ -346,7 +360,11 @@ namespace OpenBirdsOperation
                         int rssiDb = (sbyte)buf[i]; // signed dBFS (-128..0) at 5 ms/sample
                         lastRssiDb = rssiDb;
                         sampleMs += 5;
-                        if (!muted)
+                        if (muted)
+                        {
+                            cw.ResetKeyState(sampleMs);
+                        }
+                        else
                         {
                             cw.Feed(rssiDb, sampleMs);
                         }
@@ -370,7 +388,7 @@ namespace OpenBirdsOperation
             private const int WordGapMs = 400;     // >= 400 ms -> word space
             private const int GlitchMs = 40;       // < 40 ms -> noise spike
             private const int LineIdleMs = 4500;   // flush line after 4.5 s silence
-            private const int MinSnrDb = 10;       // carrier threshold above noise floor
+            private const double MinSnrDb = 11.0;  // carrier threshold above mean noise floor
             private const int DebounceSamples = 3; // 15 ms edge debounce
 
             private static readonly Dictionary<string, char> MorseTable = new Dictionary<string, char>
@@ -390,6 +408,7 @@ namespace OpenBirdsOperation
 
             private readonly Action<string> emit;
             private double noiseFloor = -95.0;
+            private double noiseDev = 3.0;
             private bool initialized = false;
             private bool keyDown = false;
             private int debounceCnt = 0;
@@ -406,28 +425,49 @@ namespace OpenBirdsOperation
                 this.emit = emit;
             }
 
+            public void ResetKeyState(long nowMs)
+            {
+                keyDown = false;
+                debounceCnt = 0;
+                edgeMs = nowMs;
+                symBuf.Clear();
+                charFlushed = true;
+            }
+
             public void Feed(int rssiDb, long nowMs)
             {
                 if (!initialized)
                 {
                     noiseFloor = rssiDb;
+                    noiseDev = 3.0;
                     initialized = true;
                     edgeMs = nowMs;
                     lastRssiReportMs = nowMs;
                     return;
                 }
 
-                // Slow adaptive noise floor tracking when key is up (and fast drop if floor lowers)
+                // Symmetric adaptive noise floor + deviation tracker (tracks mean noise, not troughs)
                 if (!keyDown)
                 {
-                    if (rssiDb < noiseFloor)
-                        noiseFloor = noiseFloor * 0.90 + rssiDb * 0.10;
-                    else if (rssiDb < noiseFloor + MinSnrDb - 2)
-                        noiseFloor = noiseFloor * 0.995 + rssiDb * 0.005;
+                    if (rssiDb < noiseFloor + 6.0)
+                    {
+                        double alpha = (rssiDb < noiseFloor) ? 0.025 : 0.020;
+                        noiseFloor = noiseFloor * (1.0 - alpha) + rssiDb * alpha;
+                        double absDiff = Math.Abs(rssiDb - noiseFloor);
+                        noiseDev = noiseDev * 0.98 + absDiff * 0.02;
+                        if (noiseDev < 2.0) noiseDev = 2.0;
+                        else if (noiseDev > 8.0) noiseDev = 8.0;
+                    }
+                }
+                else if (nowMs - edgeMs > 5000)
+                {
+                    // Guard against permanent lock-on if receiver gain / static floor jumps up
+                    noiseFloor = noiseFloor * 0.98 + rssiDb * 0.02;
                 }
 
-                double threshOn = noiseFloor + MinSnrDb;
-                double threshOff = noiseFloor + (MinSnrDb - 3);
+                double marginOn = Math.Max(MinSnrDb, noiseDev * 3.5);
+                double threshOn = Math.Max(-50.0, noiseFloor + marginOn);
+                double threshOff = Math.Max(-55.0, noiseFloor + Math.Max(6.0, marginOn - 4.0));
                 bool rawOn = keyDown ? (rssiDb >= threshOff) : (rssiDb >= threshOn);
 
                 // Periodic RSSI heartbeat every 500 ms so the GUI RSSI readout stays live
@@ -944,16 +984,19 @@ namespace OpenBirdsOperation
                             }
                         }
 
-                        // Sync word diagnostic (93 0B 51 DE with <= 2 bit errors)
+                        // Sync word diagnostic (93 0B 51 DE or inverted 6C F4 AE 21 with <= 2 bit errors)
                         syncSr = (syncSr << 1) | rxBit;
-                        int syncErrs = PopCount32(syncSr ^ SyncWordU32);
+                        int errNorm = PopCount32(syncSr ^ SyncWordU32);
+                        int errInv = PopCount32(syncSr ^ ~SyncWordU32);
+                        int syncErrs = errNorm <= errInv ? errNorm : errInv;
+                        bool isInvSync = errInv < errNorm;
                         if (syncErrs <= 2 && diagEmit != null)
                         {
                             long nowTicks = DateTime.UtcNow.Ticks;
                             if (nowTicks - lastSyncLogTicks > TimeSpan.TicksPerMillisecond * 400)
                             {
                                 lastSyncLogTicks = nowTicks;
-                                diagEmit($"[PLUTO RX-DIAG] Sync 93 0B 51 DE detected (inv={(invert ? 1 : 0)}, bitErrs={syncErrs})\r\n");
+                                diagEmit($"[PLUTO RX-DIAG] Sync 93 0B 51 DE detected (inv={(isInvSync ? 1 : 0)}, bitErrs={syncErrs})\r\n");
                             }
                         }
 
